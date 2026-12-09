@@ -1960,8 +1960,53 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
 @media print{#appSwitcher{display:none!important}}
 </style>
 <script>try{if(localStorage.getItem('gtu_bar_fold_v1')==='1')document.documentElement.classList.add('sw-folded')}catch(e){}</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+#gtuLock{position:fixed;inset:0;z-index:2147483647;background:#0e1411;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,Segoe UI,Arial,sans-serif}
+#gtuLock .gtuBox{width:100%;max-width:360px;background:#16231c;border:1px solid #2f6f4d;border-radius:18px;padding:26px;color:#e6f2ea;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#gtuLock h2{margin:0 0 16px;font-size:1.25rem;text-align:center}
+#gtuLock input{width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px 14px;border-radius:12px;border:1px solid #2f6f4d;background:#0f1a14;color:#fff;font-size:1rem}
+#gtuLock button{width:100%;padding:12px;border:0;border-radius:12px;background:#2fa66a;color:#fff;font-size:1rem;font-weight:700;cursor:pointer}
+#gtuLock .gtuErr{color:#ff8a8a;font-size:.9rem;text-align:center;min-height:1.2em;margin-top:10px}
+#gtuLock label{display:block;text-align:center;font-size:.85rem;color:#a9c4b4;margin-bottom:12px;cursor:pointer}
+#gtuOut{position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:4px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#cfe;font-size:.75rem;cursor:pointer;display:none}
+</style>
 </head>
 <body>
+<div id="gtuLock"><div class="gtuBox">
+<h2>&#128274; Acceso privado</h2>
+<input type="email" id="gtuMail" placeholder="Correo" autocomplete="username">
+<input type="password" id="gtuPass" placeholder="Contrasena" autocomplete="current-password">
+<label><input type="checkbox" id="gtuShow" style="width:auto;margin:0 6px 0 0"> Mostrar contrasena</label>
+<button id="gtuGo">Entrar</button>
+<div class="gtuErr" id="gtuErr"></div>
+</div></div>
+<button id="gtuOut">Cerrar sesion</button>
+<script>
+(function(){
+  var lock=document.getElementById('gtuLock'), out=document.getElementById('gtuOut'), err=document.getElementById('gtuErr');
+  document.documentElement.style.overflow='hidden';
+  var auth=null;
+  try{
+    firebase.initializeApp({apiKey:"AIzaSyCWql7P4Re7BIoC5syeoDofCzRn9O7CuUY",authDomain:"cuaderno-digitalgtu.firebaseapp.com",projectId:"cuaderno-digitalgtu",storageBucket:"cuaderno-digitalgtu.firebasestorage.app",messagingSenderId:"972781286383",appId:"1:972781286383:web:1e95f13f8f6fce98cc7c1a"});
+    auth=firebase.auth();
+  }catch(e){ err.textContent='No se pudo conectar con Firebase.'; }
+  function show(on){ lock.style.display=on?'flex':'none'; out.style.display=on?'none':'block'; document.documentElement.style.overflow=on?'hidden':''; }
+  if(auth){ auth.onAuthStateChanged(function(u){ show(!u); }); }
+  var msgs={'auth/invalid-credential':'Correo o contrasena incorrectos.','auth/wrong-password':'Correo o contrasena incorrectos.','auth/user-not-found':'Correo o contrasena incorrectos.','auth/invalid-email':'Escribe un correo valido.','auth/unauthorized-domain':'Este dominio no esta autorizado en Firebase.','auth/network-request-failed':'Sin conexion.','auth/operation-not-supported-in-this-environment':'Abre la pagina desde su enlace publicado (no como archivo).'};
+  function go(){
+    if(!auth) return; err.textContent='';
+    auth.signInWithEmailAndPassword(document.getElementById('gtuMail').value.trim(), document.getElementById('gtuPass').value)
+      .catch(function(e){ err.textContent=msgs[e.code]||'No se pudo iniciar sesion.'; });
+  }
+  document.getElementById('gtuGo').addEventListener('click',go);
+  document.getElementById('gtuPass').addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
+  document.getElementById('gtuShow').addEventListener('change',function(){ document.getElementById('gtuPass').type=this.checked?'text':'password'; });
+  out.addEventListener('click',function(){ if(auth) auth.signOut(); });
+})();
+</script>
+
 
 <div id="batAmbient" aria-hidden="true">
 <!-- AMBIENTE: CIELO NUBLADO, REFLECTOR, CIUDAD Y LLUVIA -->
