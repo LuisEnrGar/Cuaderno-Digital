@@ -1963,19 +1963,20 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
-#gtuLock{position:fixed;inset:0;z-index:2147483647;background:#0e1411;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,Segoe UI,Arial,sans-serif}
-#gtuLock .gtuBox{width:100%;max-width:360px;background:#16231c;border:1px solid #2f6f4d;border-radius:18px;padding:26px;color:#e6f2ea;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#gtuLock{position:fixed;inset:0;z-index:2147483647;background:#1b1b1d;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,Segoe UI,Arial,sans-serif}
+#gtuLock .gtuBox{width:100%;max-width:360px;background:#2a2a2d;border:1px solid #4a4a50;border-radius:18px;padding:26px;color:#ececec;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #gtuLock h2{margin:0 0 16px;font-size:1.25rem;text-align:center}
-#gtuLock input{width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px 14px;border-radius:12px;border:1px solid #2f6f4d;background:#0f1a14;color:#fff;font-size:1rem}
-#gtuLock button{width:100%;padding:12px;border:0;border-radius:12px;background:#2fa66a;color:#fff;font-size:1rem;font-weight:700;cursor:pointer}
-#gtuLock .gtuErr{color:#ff8a8a;font-size:.9rem;text-align:center;min-height:1.2em;margin-top:10px}
-#gtuLock label{display:block;text-align:center;font-size:.85rem;color:#a9c4b4;margin-bottom:12px;cursor:pointer}
-#gtuOut{position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:4px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#cfe;font-size:.75rem;cursor:pointer;display:none}
+#gtuLock input{width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px 14px;border-radius:12px;border:1px solid #55555c;background:#1f1f22;color:#f2f2f2;font-size:1rem;outline:none}
+#gtuLock input:focus{border-color:#a8a8b0}
+#gtuLock button{width:100%;padding:12px;border:0;border-radius:12px;background:#d9d9de;color:#1b1b1d;font-size:1rem;font-weight:700;cursor:pointer}
+#gtuLock .gtuErr{color:#d9a0a0;font-size:.9rem;text-align:center;min-height:1.2em;margin-top:10px}
+#gtuLock label{display:block;text-align:center;font-size:.85rem;color:#a8a8b0;margin-bottom:12px;cursor:pointer}
+#gtuOut{position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:4px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#ddd;font-size:.75rem;cursor:pointer;display:none}
 </style>
 </head>
 <body>
 <div id="gtuLock"><div class="gtuBox">
-<h2>&#128274; Acceso privado</h2>
+<h2>Acceso privado</h2>
 <input type="email" id="gtuMail" placeholder="Correo" autocomplete="username">
 <input type="password" id="gtuPass" placeholder="Contrasena" autocomplete="current-password">
 <label><input type="checkbox" id="gtuShow" style="width:auto;margin:0 6px 0 0"> Mostrar contrasena</label>
