@@ -2673,10 +2673,14 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
         <button type="button" class="symbol-btn" onclick="insertSymbol('∅')">∅</button>
       </div>
 
+      <div class="tb-title"><span><i class="fas fa-align-left"></i> Alinear (toca primero el bloque en la hoja):</span></div>
+      <div class="symbols-toolbar"><button type="button" class="symbol-btn" onclick="alinear('left')"><i class="fas fa-align-left"></i> Izquierda</button><button type="button" class="symbol-btn" onclick="alinear('center')"><i class="fas fa-align-center"></i> Centrar</button><button type="button" class="symbol-btn" onclick="alinear('right')"><i class="fas fa-align-right"></i> Derecha</button><button type="button" class="symbol-btn" onclick="alinear('justify')"><i class="fas fa-align-justify"></i> Justificar</button></div>
+
       <div class="tb-title"><span><i class="fas fa-plus"></i> Insertar bloque:</span></div>
       <div class="symbols-toolbar">
         <button type="button" class="symbol-btn" onclick="addTable()"><i class="fas fa-table"></i> Tabla</button>
         <button type="button" class="symbol-btn" onclick="addMap()"><i class="fas fa-sitemap"></i> Mapa mental</button>
+        <button type="button" class="symbol-btn" onclick="addSino()">{ Cuadro sinóptico</button>
         <button type="button" class="symbol-btn" onclick="addMath('f')">ƒ Fórmula</button>
         <button type="button" class="symbol-btn" onclick="addMath('c')">＝ Operaciones</button>
         <button type="button" class="symbol-btn" onclick="addMath('e')">x= Ecuación</button>
@@ -4216,11 +4220,78 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
     return h + '</div>';
   }
 
+  var curAl = '', alSel = null, sinoSel = null;
+  var SCOL = ['#e65100', '#2e7d32', '#1565c0', '#ad1457', '#6a1b9a', '#263238'];
+  function alBox(el, idx, inner, live){
+    var a = /^(left|center|right|justify)$/.test(el.al) ? el.al : '';
+    if(a && a !== 'justify'){
+      var m = a === 'center' ? '0 auto' : a === 'right' ? '0 0 0 auto' : '0 auto 0 0';
+      if(el.type === 'table') inner = inner.replace('class="nb-table"', 'class="nb-table" style="width:auto;margin:' + m + '"');
+      else if(el.type === 'image') inner = inner.replace('<img ', '<img style="max-width:70%;display:inline-block" ');
+      else if(el.type === 'map' || el.type === 'math') inner = '<div style="width:80%;margin:' + m + '">' + inner + '</div>';
+    }
+    return '<div' + (live ? ' data-k="' + idx + '"' : '') + ' style="' + (a ? 'text-align:' + a + ';' : '') + (live && el === alSel ? 'outline:2px dashed #e65100;outline-offset:3px;' : '') + '">' + inner + '</div>';
+  }
+  function sinoNode(n, path, i, live){
+    var c = SCOL.indexOf(n.c) < 0 ? SCOL[0] : n.c, sel = live && sinoSel && sinoSel.i === i && sinoSel.p === path;
+    var h = '<div style="display:flex;align-items:center;gap:6px;text-align:left"><div' + (live ? ' contenteditable="true" data-p-s="' + path + '"' : '') +
+      ' style="border:2px solid ' + c + ';border-radius:8px;padding:5px 8px;color:' + c + ';background:' + (sel ? '#fff3b0' : '#fff') + ';font-weight:' + (path === '0' ? 700 : 500) + ';min-width:70px;max-width:180px;flex:0 0 auto;outline:none">' + escapeHtml(n.t) + '</div>';
+    if(n.k.length){
+      h += '<svg viewBox="0 0 20 100" preserveAspectRatio="none" style="width:18px;align-self:stretch;flex:0 0 auto;min-height:36px"><path d="M19 1C8 1 12 12 11 35Q11 49 1 50Q11 51 11 65C12 88 8 99 19 99" fill="none" stroke="' + c + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
+        '<div style="display:flex;flex-direction:column;gap:8px">' + n.k.map(function(x, j){ return sinoNode(x, path + '.' + j, i, live); }).join('') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function sinoHTML(el, i, live){
+    var a = el.al === 'center' ? 'safe center' : el.al === 'right' ? 'safe flex-end' : 'flex-start';
+    var h = '<div class="tbl-wrap ' + fontOk(el.font) + '" data-i="' + i + '"><div class="tbl-scroll" style="display:flex;justify-content:' + a + ';padding:4px">' + sinoNode(el.tree, '0', i, live) + '</div>';
+    if(live) h += '<div class="obar">' + [['sub','＋ Llave / subpunto'],['sib','＋ Punto'],['del','－ Borrar punto'],['rm','🗑 Quitar cuadro']].map(function(b){ return '<button type="button" data-a="' + b[0] + '">' + b[1] + '</button>'; }).join('') +
+      SCOL.map(function(c, n){ return '<button type="button" data-a="k' + n + '" aria-label="Color ' + (n + 1) + '" style="background:' + c + ';width:30px;height:30px"></button>'; }).join('') + '</div>';
+    return h + '</div>';
+  }
+  function sinoGet(t, path){ return path.split('.').slice(1).reduce(function(n, j){ return n && n.k[+j]; }, t); }
+  function sinoAct(el, i, a){
+    var path = sinoSel && sinoSel.i === i && sinoGet(el.tree, sinoSel.p) ? sinoSel.p : '0', n = sinoGet(el.tree, path);
+    var cut = path.split('.'), j = +cut.pop(), dad = cut.length ? sinoGet(el.tree, cut.join('.')) : null;
+    var nuevo = function(c){ return { t: 'Nuevo punto', c: c, k: [] }; };
+    if(a === 'sub'){ n.k.push(nuevo(SCOL[cut.length + 1 < SCOL.length ? cut.length + 1 : 0])); }
+    else if(a === 'sib'){ if(dad) dad.k.splice(j + 1, 0, nuevo(n.c)); else n.k.push(nuevo(SCOL[1])); }
+    else if(a === 'del'){ if(dad){ dad.k.splice(j, 1); sinoSel = { i: i, p: cut.join('.') }; } else showToast('El tema principal se borra con Quitar cuadro'); }
+    else if(/^k\d$/.test(a)) n.c = SCOL[+a.slice(1)];
+  }
+  window.addSino = function(){
+    flushPending();
+    var P = function(t, c, k){ return { t: t, c: c, k: k || [] }; };
+    tempElementsList.push({ type: 'sino', font: currentTextFont, tree: P('Tema principal', SCOL[0], [P('Idea 1', SCOL[1], [P('Detalle', SCOL[2])]), P('Idea 2', SCOL[1])]) });
+    alSel = null; markDirty(); updateLivePreview();
+  };
+  window.alinear = function(a){
+    var el = tempElementsList.indexOf(alSel) >= 0 ? alSel : editingElementIndex !== null ? tempElementsList[editingElementIndex] : null;
+    if(!el && !noteContentInput.value.trim()) el = tempElementsList[tempElementsList.length - 1];
+    if(el) el.al = a; else curAl = a;
+    if(!el || el.type === 'text') noteContentInput.style.textAlign = a; markDirty(); updateLivePreview();
+  };
+  previewBodyContent.addEventListener('pointerdown', function(e){
+    var k = e.target.closest('[data-k]'); if(k) alSel = tempElementsList[+k.dataset.k] || null;
+  });
+  noteContentInput.addEventListener('focus', function(){ alSel = null; });
+  previewBodyContent.addEventListener('focusin', function(e){
+    var t = e.target; if(!t.dataset.pS) return;
+    var w = t.closest('[data-i]'); sinoSel = { i: +w.dataset.i, p: t.dataset.pS };
+    w.querySelectorAll('[data-p-s]').forEach(function(x){ x.style.background = x === t ? '#fff3b0' : '#fff'; });
+  });
+  previewBodyContent.addEventListener('input', function(e){
+    var t = e.target; if(!t.dataset.pS) return;
+    var el = tempElementsList[+t.closest('[data-i]').dataset.i], n = el && sinoGet(el.tree, t.dataset.pS);
+    if(n){ n.t = t.innerText.trim(); markDirty(); }
+  });
+
   function buildBodyHTML(elements, isInteractive, removeCb, editCb){
     var ph = '<p style="color: #95a5a6; font-style: italic;">Escribe tu contenido abajo para verlo aquí en tiempo real...</p>';
     if(!elements || elements.length === 0) return ph;
     var html = '';
     elements.forEach(function(el, idx){
+      var antes = html.length;
       if(el.type === 'text'){
         if((el.value || '').trim()){
           html += '<div class="blk ' + fontOk(el.font) + '"' + (isInteractive ? ' onclick="' + editCb + '(' + idx + ')" title="Toca para editar este bloque"' : '') + '>' + textHTML(el.value) + '</div>';
@@ -4232,6 +4303,8 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
       } else if(el.type === 'table' && el.rows){ html += tableHTML(el, idx, isInteractive); }
       else if(el.type === 'map' && el.shapes){ el.links = el.links || []; html += mapHTML(el, idx, isInteractive); }
       else if(el.type === 'math'){ html += mathHTML(el, idx, isInteractive); }
+      else if(el.type === 'sino' && el.tree){ html += sinoHTML(el, idx, isInteractive); }
+      if(html.length > antes) html = html.slice(0, antes) + alBox(el, idx, html.slice(antes), isInteractive);
     });
     return html || ph;
   }
@@ -4271,7 +4344,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
   function flushPending(){
     if(editingElementIndex === null){
       var t = noteContentInput.value.trim();
-      if(t){ tempElementsList.push({ type: 'text', value: t, font: currentTextFont }); noteContentInput.value = ''; }
+      if(t){ tempElementsList.push({ type: 'text', value: t, font: currentTextFont, al: curAl }); noteContentInput.value = ''; }
     } else { cancelElementEdit(); }
   }
   window.addTable = function(){
@@ -4418,7 +4491,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
     var b = e.target.closest('.obar button'); if(!b) return;
     var w = b.closest('[data-i]'), i = +w.dataset.i, el = tempElementsList[i], a = b.dataset.a; if(!el) return;
     if(a === 'rm'){ window.removeLiveElement(i); return; }
-    if(el.type === 'table') tableAct(el, i, a); else mapAct(el, i, a);
+    if(el.type === 'table') tableAct(el, i, a); else if(el.type === 'sino') sinoAct(el, i, a); else mapAct(el, i, a);
     markDirty(); updateLivePreview();
   });
   pbc.addEventListener('change', function(e){
@@ -4488,7 +4561,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
     if(dVal){ previewDate.innerHTML = '<i class="fas fa-calendar-alt"></i> ' + dVal.split('-').reverse().join('/'); }
 
     var fullElements = tempElementsList.slice();
-    if(cVal && editingElementIndex === null){ fullElements.push({ type: 'text', value: cVal, font: currentTextFont }); }
+    if(cVal && editingElementIndex === null){ fullElements.push({ type: 'text', value: cVal, font: currentTextFont, al: curAl }); }
 
     previewBodyContent.innerHTML = buildBodyHTML(fullElements, true, 'removeLiveElement', 'editLiveElement');
 
@@ -4578,7 +4651,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
           if(editingElementIndex === null){
             var currentText = noteContentInput.value.trim();
             if(currentText){
-              tempElementsList.push({ type: 'text', value: currentText, font: currentTextFont });
+              tempElementsList.push({ type: 'text', value: currentText, font: currentTextFont, al: curAl });
               noteContentInput.value = '';
             }
           } else { cancelElementEdit(); }
@@ -5115,7 +5188,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
       else { alert('Por favor ingresa un título para el apunte.'); noteTitleInput.focus(); return Promise.resolve('empty'); }
     }
     var els = tempElementsList.slice();
-    if(content && editingElementIndex === null) els.push({ type: 'text', value: content, font: currentTextFont });
+    if(content && editingElementIndex === null) els.push({ type: 'text', value: content, font: currentTextFont, al: curAl });
     var sigs = tempSignatures.map(function(x){ return { img: x.img, label: x.label || '' }; });
     if(els.length === 0 && sigs.length === 0){
       if(!auto){ alert('Por favor escribe algún contenido o agrega imágenes en tu apunte.'); noteContentInput.focus(); }
