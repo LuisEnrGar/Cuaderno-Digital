@@ -6918,7 +6918,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 <style>
 .rib{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:6px}
-.rib-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.rib-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .rib-tabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--accent);font:700 .78rem inherit;padding:8px 2px;cursor:pointer}
 .rib-tabs button.on{border-bottom-color:var(--primary);background:rgba(128,128,128,.18);border-radius:8px 8px 0 0}
 .rib-pane{display:none;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;overscroll-behavior:contain}
@@ -6932,7 +6932,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   var ed = document.getElementById('noteContentInput'); if(!ed) return;
   var panel = ed.parentNode, rib = document.createElement('div'), tabs = document.createElement('div'), panes = [];
   rib.className = 'rib'; tabs.className = 'rib-tabs'; rib.appendChild(tabs);
-  ['Letra','Formato','Insertar','Símbolos'].forEach(function(name, k){
+  ['Título','Texto','Formato','Insertar','Símbolos'].forEach(function(name, k){
     var b = document.createElement('button'), p = document.createElement('div');
     b.type = 'button'; b.textContent = name; p.className = 'rib-pane'; panes.push(p);
     b.onclick = function(){
@@ -6941,17 +6941,17 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     };
     tabs.appendChild(b); rib.appendChild(p);
   });
-  ['titleFontToolbar','textFontToolbar'].forEach(function(id){
+  ['titleFontToolbar','textFontToolbar'].forEach(function(id, k){
     var t = document.getElementById(id); if(!t) return;
-    panes[0].appendChild(t.previousElementSibling); panes[0].appendChild(t);
+    panes[k].appendChild(t.previousElementSibling); panes[k].appendChild(t);
   });
-  var dest = 1;
+  var dest = 2;
   Array.prototype.slice.call(panel.children).forEach(function(n){
     if(n.matches('.tb-title')){
-      var x = n.textContent; dest = /Insertar/.test(x) ? 2 : /Símbolos|Matem/.test(x) ? 3 : 1;
+      var x = n.textContent; dest = /Insertar/.test(x) ? 3 : /Símbolos|Matem/.test(x) ? 4 : 2;
       panes[dest].appendChild(n);
     } else if(n.matches('.symbols-toolbar')) panes[dest].appendChild(n);
-    else if(n.querySelector('#noteImageSingleInput')) panes[2].appendChild(n);
+    else if(n.querySelector('#noteImageSingleInput')) panes[3].appendChild(n);
   });
   panel.insertBefore(rib, ed);
   rib.addEventListener('mousedown', function(e){ if(e.target.closest('.symbol-btn,.font-toolbar-btn')) e.preventDefault(); });
