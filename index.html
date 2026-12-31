@@ -2625,13 +2625,13 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
         <button type="button" class="symbol-btn" onclick="setBullet('➤')">➤</button>
         <button type="button" class="symbol-btn" onclick="setBullet('–')">–</button>
         <button type="button" class="symbol-btn" onclick="setBullet('1.')">1.</button>
+        <button type="button" class="symbol-btn" onclick="setBullet('📌')">📌</button>
+        <button type="button" class="symbol-btn" onclick="setBullet('💡')">💡</button>
+        <button type="button" class="symbol-btn" onclick="setBullet('⚠️')">⚠️</button>
       </div>
 
       <div class="tb-title"><span>Símbolos:</span></div>
       <div class="symbols-toolbar">
-        <button type="button" class="symbol-btn" onclick="insertSymbol('📌 ')">📌</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('💡 ')">💡</button>
-        <button type="button" class="symbol-btn" onclick="insertSymbol('⚠️ ')">⚠️</button>
         <button type="button" class="symbol-btn" onclick="insertSymbol('∑ ')">∑</button>
         <button type="button" class="symbol-btn" onclick="insertSymbol('∫ ')">∫</button>
         <button type="button" class="symbol-btn" onclick="insertSymbol('≈ ')">≈</button>
@@ -3868,7 +3868,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
       var ch = walk(), out = '', pos = [], open = 0;
       var plain = ch.map(function(x){ return x.c; }).join('');
       var pre = {}, at = 0;
-      plain.split('\n').forEach(function(l){ var m = l.match(/^\s*([•→✓★✦➤–]|\d+[.)])\s+/); if(m) for(var i = 0; i < m[0].length; i++) pre[at+i] = 1; at += l.length + 1; });
+      plain.split('\n').forEach(function(l){ var m = l.match(/^\s*([•→✓★✦➤–]|📌|💡|⚠️|\d+[.)])\s+/); if(m) for(var i = 0; i < m[0].length; i++) pre[at+i] = 1; at += l.length + 1; });
       function to(f){
         if(f === open) return;
         TAGS.slice().reverse().forEach(function(t){ if(open & t[1]) out += '</' + t[0] + '>'; });
@@ -4061,7 +4061,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
   };
 
   // ===== VIÑETAS / EDICIÓN DE TEXTO =====
-  var BUL = /^(\s*)([•→✓★✦➤–]|\d+[.)])\s+/;
+  var BUL = /^(\s*)([•→✓★✦➤–]|📌|💡|⚠️|\d+[.)])\s+/;
   var savedSel = { s: 0, e: 0 };
   ['select','keyup','click','touchend','input'].forEach(function(ev){ noteContentInput.addEventListener(ev, function(){ savedSel = { s: noteContentInput.selectionStart, e: noteContentInput.selectionEnd }; }); });
   function lineSel(){
@@ -4140,7 +4140,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
   function inl(s){ var q = s.split('$'), ok = q.length > 2 && q.length % 2 === 1; function pl(x){ return escapeHtml(x).replace(/&lt;(\/?)(b|i|u)&gt;/g, '<$1$2>'); } return ok ? q.map(function(x, k){ return k % 2 ? '<span class="mx">' + tex(x) + '</span>' : pl(x); }).join('') : pl(s); }
   function textHTML(v){
     return v.split('\n').map(function(l){
-      var m = l.match(/^(\s*)([•→✓★✦➤–]|\d+[.)])\s+([\s\S]*)$/);
+      var m = l.match(/^(\s*)([•→✓★✦➤–]|📌|💡|⚠️|\d+[.)])\s+([\s\S]*)$/);
       if(!m) return '<div class="ln">' + (inl(l) || '&nbsp;') + '</div>';
       return '<div class="li" style="margin-left:' + (Math.floor(m[1].length / 2) * 1.4) + 'em"><span class="bl' + (/^\d/.test(m[2]) ? ' n' : '') + '">' + escapeHtml(m[2]) + (/[✓★✦➤]/.test(m[2]) ? '\uFE0E' : '') + '</span><span class="bt">' + inl(m[3]) + '</span></div>';
     }).join('');
@@ -5563,10 +5563,16 @@ pH|pH=-\log[H^+]
     }); }); });
     return '<div class="flist">' + (found.map(function(x){ return fLeaf(x).replace('<b>', '<b>' + escapeHtml(x[1]) + ': '); }).join('') || 'No encontré esa fórmula.') + '</div>';
   }
+  var ESYMS = {
+    'Básicos': [['x','x'],['y','y'],['=','='],['+','+'],['−','-'],['×','*','Multiplicar'],['÷','/','Dividir'],['( )','()','Paréntesis']],
+    'Potencias y raíces': [['x²','^2','Al cuadrado'],['x³','^3','Al cubo'],['xⁿ','^()','Potencia'],['√','sqrt()','Raíz cuadrada'],['∛','cbrt()','Raíz cúbica'],['|x|','abs()','Valor absoluto']],
+    'Trigonometría': [['sin','sin()'],['cos','cos()'],['tan','tan()'],['sin⁻¹','asin()'],['cos⁻¹','acos()'],['tan⁻¹','atan()']],
+    'Logaritmos y constantes': [['ln','ln()'],['log','log()'],['eˣ','exp()'],['π','pi'],['e','e']]
+  };
   function symHTML(el){
-    var cur = sState.get(el) || 'Básicos';
-    return '<div class="crumbs">' + Object.keys(SYMS).map(function(k){ return fBtn('data-st', k, k, k === cur ? 'on' : ''); }).join('') + '</div><div class="syms">' +
-      SYMS[cur].map(function(x){ return '<button type="button" data-sy="' + escapeHtml(x[1]) + '" title="' + escapeHtml(x[2] || x[0]) + '">' + escapeHtml(x[0]) + '</button>'; }).join('') + '</div>';
+    var S = el.k === 'e' ? ESYMS : SYMS, cur = sState.get(el) || 'Básicos';
+    return '<div class="crumbs">' + Object.keys(S).map(function(k){ return fBtn('data-st', k, k, k === cur ? 'on' : ''); }).join('') + '</div><div class="syms">' +
+      S[cur].map(function(x){ return '<button type="button" data-sy="' + escapeHtml(x[1]) + '" title="' + escapeHtml(x[2] || x[0]) + '">' + escapeHtml(x[0]) + '</button>'; }).join('') + '</div>';
   }
   pbc.addEventListener('mousedown', function(e){ if(e.target.closest('.fsym button')) e.preventDefault(); });
   pbc.addEventListener('input', function(e){
@@ -5585,7 +5591,7 @@ pH|pH=-\log[H^+]
     else if(d.st){ sState.set(el, d.st); w.querySelector('.fsym').innerHTML = symHTML(el); }
     else if(d.sy !== undefined){
       var t = d.sy, a = ta.selectionStart, z = ta.selectionEnd, sel = ta.value.slice(a, z);
-      var hueco = t.indexOf('{}') >= 0 ? t.indexOf('{}') + 1 : t === '||' ? 1 : t.indexOf('\\left(') === 0 ? 6 : -1;
+      var hueco = t.indexOf('{}') >= 0 ? t.indexOf('{}') + 1 : t === '||' ? 1 : t.indexOf('\\left(') === 0 ? 6 : t.slice(-2) === '()' ? t.length - 1 : -1;
       var ins = hueco < 0 ? t : t.slice(0, hueco) + sel + t.slice(hueco);
       ta.value = ta.value.slice(0, a) + ins + ta.value.slice(z);
       var c = a + (hueco < 0 ? ins.length : hueco + sel.length);
@@ -5853,7 +5859,7 @@ pH|pH=-\log[H^+]
     if(el.k === 'f') h += '<input class="mi fq" type="search" placeholder="Buscar fórmula (ej. área círculo)" aria-label="Buscar fórmula"><div class="fnav">' + fList(el) + '</div>' + inp('s', '\\frac{a}{b}', 2) + '<div class="fsym">' + symHTML(el) + '</div>';
     else if(el.k === 'g') h += gPanel(el, inp);
     else if(el.k === 'd') h += '<select class="mi" data-mk="ch">' + [['bar', 'Barras'], ['line', 'Líneas'], ['pie', 'Pastel']].map(function(o){ return '<option value="' + o[0] + '"' + ((el.ch || 'bar') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' + inp('s', 'Enero: 5', 4);
-    else h += inp('s', el.k === 'e' ? 'x^2-5x+6=0' : '(3+4)*2^3/5', el.k === 'c' ? 4 : 3);
+    else h += inp('s', el.k === 'e' ? 'x^2-5x+6=0' : '(3+4)*2^3/5', el.k === 'c' ? 4 : 3) + (el.k === 'e' ? '<div class="fsym">' + symHTML(el) + '</div>' : '');
     return h;
   }
   function mathHTML(el, i, live){
