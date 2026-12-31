@@ -2083,6 +2083,9 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
 .fsym .syms{margin-top:6px}
 .fsym .syms button{min-width:42px;font-size:1.05rem}
 .fsym button.on{background:var(--primary);color:#fff}
+.ayuda{margin:4px 0 8px;border:1.5px dashed #e0b27a;border-radius:10px;background:#fffaf2;color:#1a252f;font:600 .8rem/1.5 'Quicksand',sans-serif;text-align:left}
+.ayuda summary{cursor:pointer;padding:8px 10px;font-weight:700}
+.ayuda ul{margin:0;padding:0 12px 10px 28px}
 </style>
 <style>
 .gui{display:flex;flex-direction:column;gap:6px;color:#333;font:600 .8rem 'Quicksand',sans-serif}
@@ -2510,6 +2513,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
       <span><i class="fas fa-calculator"></i> Calculadora científica</span>
       <button class="action-icon-btn delete" id="closeCalcBtn"><i class="fas fa-times"></i></button>
     </div>
+    <details style="font-size:.8rem;margin-bottom:6px"><summary>❓ ¿Cómo funciona?</summary>Toca los botones y presiona =. DEG usa grados y RAD radianes. «Más f(x)» abre más funciones, Ans repite el último resultado y M+ / MR guardan y recuperan en memoria. Toca una cuenta del historial para repetirla.</details>
     <div class="c-disp"><div id="cHist"></div><input id="cIn" autocomplete="off" inputmode="none" placeholder="0"><div id="cRes"></div></div>
     <div class="c-mode"><button type="button" id="cDeg" class="on">DEG</button><button type="button" id="cMore">Más f(x)</button></div>
     <div class="c-grid" id="cMoreGrid" style="display:none"></div>
@@ -4192,7 +4196,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
       var btn = function(L){ return L.map(function(b){ return '<button type="button" data-a="' + b[0] + '"' + (b[0] === 'multi' && tblMulti ? ' class="on"' : '') + '>' + b[1] + '</button>'; }).join(''); };
       var sel = function(p, label, L){ return '<select data-p="' + p + '" aria-label="' + label + '"><option value="">' + label + '</option>' + L.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select>'; };
       var col = function(p, label, v){ return '<label class="tcol">' + label + '<input type="color" data-p="' + p + '" value="' + v + '"></label>'; };
-      h += '<div class="obar">' + btn([['multi','▦ Seleccionar varias'],['merge','Unir'],['split','Desunir']]) + '</div>' +
+      h += helpHTML('table') + '<div class="obar">' + btn([['multi','▦ Seleccionar varias'],['merge','Unir'],['split','Desunir']]) + '</div>' +
         '<div class="obar">' + col('bg','Fondo','#fff3b0') + col('fg','Texto','#1a252f') + sel('f','Tipo de letra', FONTS.map(function(f){ return ['font-' + f[0], f[1]]; })) + sel('s','Tamaño', [12,14,16,18,22,28,36].map(function(n){ return [n, n + ' px']; })) + '</div>' +
         '<div class="obar">' + btn([['b','<b>N</b>'],['it','<i>K</i>'],['u','<u>S</u>'],['left','⇤ Izq.'],['center','↔ Centro'],['right','Der. ⇥'],['top','⤒ Arriba'],['middle','↕ Medio'],['bottom','⤓ Abajo'],['clear','Limpiar formato']]) + '</div>' +
         '<div class="obar">' + btn([['ra','＋ Fila'],['ca','＋ Col.'],['rd','－ Fila'],['cd','－ Col.'],['hd','Encabezado'],['rm','🗑 Quitar']]) + '</div>';
@@ -4217,7 +4221,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
     h += '</div></div>';
     if(live){
       var B = function(a, t, title){ return '<button type="button" data-a="' + a + '" title="' + (title || t) + '">' + t + '</button>'; };
-      h += '<div class="obar mbar">' + B('nn','＋ Crear nodo') + B('ln','🔗 Conectar') + B('un','✂ Desconectar') + B('tx','✎ Texto') + B('sx','Borrar nodo') + B('rm','🗑 Quitar mapa') + '</div>' +
+      h += helpHTML('map') + '<div class="obar mbar">' + B('nn','＋ Crear nodo') + B('ln','🔗 Conectar') + B('un','✂ Desconectar') + B('tx','✎ Texto') + B('sx','Borrar nodo') + B('rm','🗑 Quitar mapa') + '</div>' +
         '<div class="obar mbar"><span class="mlb">Forma</span>' + B('sr','▭','Rectángulo') + B('so','▢','Redondeado') + B('se','◯','Óvalo') + B('sd','◇','Rombo') +
         '<select class="mfont" aria-label="Tipo de letra del nodo"><option value="">Tipo de letra…</option>' + FONTS.map(function(f){ return '<option value="font-' + f[0] + '">' + f[1] + '</option>'; }).join('') + '</select></div>' +
         '<div class="obar mbar"><span class="mlb">Color</span>' + SPAL.map(function(c, n){ return '<button type="button" class="msw" data-a="c' + n + '" style="background:' + c + '" aria-label="Color ' + (n + 1) + '"></button>'; }).join('') + '</div>';
@@ -4250,7 +4254,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
   function sinoHTML(el, i, live){
     var a = el.al === 'center' ? 'safe center' : el.al === 'right' ? 'safe flex-end' : 'flex-start';
     var h = '<div class="tbl-wrap ' + fontOk(el.font) + '" data-i="' + i + '"><div class="tbl-scroll" style="display:flex;justify-content:' + a + ';padding:4px">' + sinoNode(el.tree, '0', i, live) + '</div>';
-    if(live) h += '<div class="obar">' + [['sub','＋ Llave / subpunto'],['sib','＋ Punto'],['del','－ Borrar punto'],['rm','🗑 Quitar cuadro']].map(function(b){ return '<button type="button" data-a="' + b[0] + '">' + b[1] + '</button>'; }).join('') +
+    if(live) h += helpHTML('sino') + '<div class="obar">' + [['sub','＋ Llave / subpunto'],['sib','＋ Punto'],['del','－ Borrar punto'],['rm','🗑 Quitar cuadro']].map(function(b){ return '<button type="button" data-a="' + b[0] + '">' + b[1] + '</button>'; }).join('') +
       SCOL.map(function(c, n){ return '<button type="button" data-a="k' + n + '" aria-label="Color ' + (n + 1) + '" style="background:' + c + ';width:30px;height:30px"></button>'; }).join('') + '</div>';
     return h + '</div>';
   }
@@ -5569,8 +5573,30 @@ pH|pH=-\log[H^+]
     'Trigonometría': [['sin','sin()'],['cos','cos()'],['tan','tan()'],['sin⁻¹','asin()'],['cos⁻¹','acos()'],['tan⁻¹','atan()']],
     'Logaritmos y constantes': [['ln','ln()'],['log','log()'],['eˣ','exp()'],['π','pi'],['e','e']]
   };
+  var OSYMS = {
+    'Básicos': [['+','+','Sumar'],['−','-','Restar'],['×','*','Multiplicar'],['÷','/','Dividir'],['( )','()','Paréntesis'],['.','.','Punto decimal'],['%','%','Porcentaje'],['mod',' mod ','Residuo de una división'],['↵ Línea','\n','Nueva operación']],
+    'Potencias y raíces': [['x²','^2','Al cuadrado'],['x³','^3','Al cubo'],['xⁿ','^()','Potencia'],['√','sqrt()','Raíz cuadrada'],['∛','cbrt()','Raíz cúbica'],['ⁿ√','root()','Raíz n: root(número, n)'],['|x|','abs()','Valor absoluto'],[',',',','Separar datos']],
+    'Variables': [['a =','a=','Guardar en a'],['b =','b=','Guardar en b'],['a','a'],['b','b'],['ans','ans','Resultado anterior']],
+    'Trigonometría': [['sin','sin()'],['cos','cos()'],['tan','tan()'],['sin⁻¹','asin()'],['cos⁻¹','acos()'],['tan⁻¹','atan()']],
+    'Más funciones': [['ln','ln()'],['log','log()'],['eˣ','exp()'],['π','pi'],['e','e'],['n!','!','Factorial'],['nCr','ncr()','Combinaciones: ncr(5,2)'],['nPr','npr()','Permutaciones: npr(5,2)'],['mcd','gcd()','gcd(12,18)'],['mcm','lcm()','lcm(4,6)'],['máx','max()'],['mín','min()'],['redondear','round()']]
+  };
+  var HELP = {
+    f: ['Sirve para escribir una fórmula bonita. No calcula nada.', 'Búscala en el formulario por nombre (ej. área círculo) o ármala con los botones.', 'Escribiendo: \\frac{a}{b} fracción, x^{2} exponente, x_{1} subíndice, \\sqrt{x} raíz, \\sqrt[3]{x} raíz cúbica, \\pi, \\sum, \\int, \\text{texto}.'],
+    c: ['Calcula cada línea y muestra el resultado abajo.', 'Ejemplo: (3+4)*2 da 14. Usa punto para los decimales: 2.5', 'Variables: escribe a=12 y en otra línea a+8 (da 20). ans es el resultado anterior.', 'Porcentaje: 200*15% da 30. Residuo: 17 mod 5 da 2.', 'La trigonometría va en grados: sin(30) da 0.5', 'En funciones con dos datos, sepáralos con coma: ncr(5,2) da 10.'],
+    e: ['Resuelve ecuaciones. Cada una lleva un solo signo =', 'Lineal: 2x+4=10. Cuadrática (con pasos): x^2-5x+6=0', 'Sistema 2×2: dos líneas, por ejemplo x+y=5 y debajo x-y=1', 'Otras, como sin(x)=0.5, se resuelven por aproximación entre -50 y 50, con ángulos en radianes.'],
+    g: ['Escribe en Ecuación y toca Graficar. Puedes poner varias (hasta 8).', 'Funciones: y = 2x + 1, y = x^2, y = sqrt(x), y = sin(x), y = cos(x), y = abs(x), y = ln(x)', 'Recta vertical: x = 3. Círculo: círculo (0,0) r=5', 'Puntos: llena nombre, x, y y toca Agregar. Unir / separar traza líneas entre ellos.', 'Acercar, Alejar y Ajustar vista cambian el zoom. Opciones avanzadas fija los límites de x e y.', 'La trigonometría va en radianes.'],
+    d: ['Convierte una lista en gráfica.', 'Un dato por línea con nombre y número: Enero: 5', 'Elige Barras, Líneas o Pastel. Se muestran hasta 14 datos.', 'El pastel calcula los porcentajes solo y no dibuja números negativos.'],
+    map: ['Toca un nodo para seleccionarlo y arrástralo para moverlo. La esquina cambia su tamaño.', '＋ Crear nodo agrega una idea. ✎ Texto cambia lo que dice (también con doble toque).', 'Para unir: toca un nodo, luego 🔗 Conectar y después el otro nodo.', '✂ Desconectar quita todas las líneas del nodo. Forma, Color y Tipo de letra cambian el nodo seleccionado.'],
+    sino: ['Toca un cuadro y escribe para cambiar su texto.', '＋ Llave / subpunto abre una idea dentro del cuadro seleccionado.', '＋ Punto agrega otra idea al mismo nivel. － Borrar punto quita la seleccionada y sus subpuntos.', 'Los círculos de color pintan el cuadro seleccionado.'],
+    table: ['Toca una celda y escribe.', 'Para varias celdas: ▦ Seleccionar varias y tócalas. Luego puedes Unir, Desunir o darles formato.', 'Fondo, Texto, letra, tamaño y alineación cambian lo seleccionado.', '＋ / － agrega o quita filas y columnas. Encabezado activa o quita la primera fila destacada.']
+  };
+  var helpOpen = {};
+  function helpHTML(k){
+    return '<details class="ayuda" data-help="' + k + '"' + (helpOpen[k] ? ' open' : '') + '><summary>❓ ¿Cómo funciona?</summary><ul>' + HELP[k].map(function(t){ return '<li>' + escapeHtml(t) + '</li>'; }).join('') + '</ul></details>';
+  }
+  document.addEventListener('toggle', function(e){ var k = e.target.dataset && e.target.dataset.help; if(k) helpOpen[k] = e.target.open; }, true);
   function symHTML(el){
-    var S = el.k === 'e' ? ESYMS : SYMS, cur = sState.get(el) || 'Básicos';
+    var S = el.k === 'e' ? ESYMS : el.k === 'c' ? OSYMS : SYMS, cur = sState.get(el) || 'Básicos';
     return '<div class="crumbs">' + Object.keys(S).map(function(k){ return fBtn('data-st', k, k, k === cur ? 'on' : ''); }).join('') + '</div><div class="syms">' +
       S[cur].map(function(x){ return '<button type="button" data-sy="' + escapeHtml(x[1]) + '" title="' + escapeHtml(x[2] || x[0]) + '">' + escapeHtml(x[0]) + '</button>'; }).join('') + '</div>';
   }
@@ -5855,11 +5881,11 @@ pH|pH=-\log[H^+]
   function mathIn(el){
     var TT = { f: 'Fórmula · busca una en el formulario o escríbela con los botones de símbolos', c: 'Operaciones · una por línea · trigonometría en grados · a=5 guarda variables · ans = resultado anterior', e: 'Ecuación · lineal, cuadrática (con pasos), sistema 2×2 (una por línea) u otra tipo sin(x)=0.5', g: 'Gráfica · agrega ecuaciones o puntos (trigonometría en radianes; decimales con punto)', d: 'Gráfica de datos · una línea por dato: Etiqueta: valor' };
     var inp = function(k, ph, rows){ var v = escapeHtml(String(el[k] == null ? '' : el[k])); return rows ? '<textarea class="mi" rows="' + rows + '" data-mk="' + k + '" placeholder="' + escapeHtml(ph) + '">' + v + '</textarea>' : '<input class="mi" data-mk="' + k + '" value="' + v + '" placeholder="' + ph + '">'; };
-    var h = '<div class="mb-tag">' + escapeHtml(TT[el.k] || '') + '</div>';
+    var h = '<div class="mb-tag">' + escapeHtml(TT[el.k] || '') + '</div>' + helpHTML(el.k);
     if(el.k === 'f') h += '<input class="mi fq" type="search" placeholder="Buscar fórmula (ej. área círculo)" aria-label="Buscar fórmula"><div class="fnav">' + fList(el) + '</div>' + inp('s', '\\frac{a}{b}', 2) + '<div class="fsym">' + symHTML(el) + '</div>';
     else if(el.k === 'g') h += gPanel(el, inp);
     else if(el.k === 'd') h += '<select class="mi" data-mk="ch">' + [['bar', 'Barras'], ['line', 'Líneas'], ['pie', 'Pastel']].map(function(o){ return '<option value="' + o[0] + '"' + ((el.ch || 'bar') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' + inp('s', 'Enero: 5', 4);
-    else h += inp('s', el.k === 'e' ? 'x^2-5x+6=0' : '(3+4)*2^3/5', el.k === 'c' ? 4 : 3) + (el.k === 'e' ? '<div class="fsym">' + symHTML(el) + '</div>' : '');
+    else h += inp('s', el.k === 'e' ? 'x^2-5x+6=0' : '(3+4)*2^3/5', el.k === 'c' ? 4 : 3) + '<div class="fsym">' + symHTML(el) + '</div>';
     return h;
   }
   function mathHTML(el, i, live){
