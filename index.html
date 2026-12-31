@@ -366,6 +366,7 @@
     .nb-table [contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--primary)}
     .nb-table th,.nb-table td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .nb-table .tsel{box-shadow:inset 0 0 0 3px var(--primary)}
+    .tbl-wrap .obar{flex-wrap:wrap;overflow:visible}
     .tbl-wrap .obar button.on{outline:3px solid var(--primary)}
     .tbl-wrap .obar select{max-width:170px;padding:6px;border-radius:8px}
     .tcol{display:inline-flex;align-items:center;gap:6px;font-size:13px}
@@ -4189,6 +4190,90 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
     }
     return h + '</div>';
   }
+
+  function shp(el, id){ return el.shapes.find(function(s){ return s.id === id; }); }
+  function linesHTML(el){
+    return el.links.map(function(l){
+      var a = shp(el, l[0]), b = shp(el, l[1]);
+      return (a && b) ? '<line x1="' + (a.x + a.w / 2) + '" y1="' + (a.y + a.h / 2) + '" x2="' + (b.x + b.w / 2) + '" y2="' + (b.y + b.h / 2) + '"/>' : '';
+    }).join('');
+  }
+  function mapHTML(el, i, live){
+    var h = '<div class="map-wrap" data-i="' + i + '"><div class="map-box"><div class="map-in"><svg class="map-lines" viewBox="0 0 800 460" preserveAspectRatio="none">' + linesHTML(el) + '</svg>';
+    el.shapes.forEach(function(s){
+      var k = ['rect','round','ellipse','diamond'].indexOf(s.k) < 0 ? 'round' : s.k, c = SPAL.indexOf(s.c) < 0 ? SPAL[0] : s.c;
+      var sel = live && mapSel && mapSel.i === i && mapSel.id === s.id;
+      h += '<div class="shp ' + k + (sel ? ' sel' : '') + '" data-id="' + (+s.id) + '" style="--c:' + c + ';left:' + (s.x / 8) + '%;top:' + (s.y / 4.6) + '%;width:' + (s.w / 8) + '%;height:' + (s.h / 4.6) + '%"><span' + (s.f ? ' class="' + fontOk(s.f) + '"' : '') + '>' + escapeHtml(s.t || '') + '</span>' + (live ? '<i class="rz"></i>' : '') + '</div>';
+    });
+    h += '</div></div>';
+    if(live){
+      var B = function(a, t, title){ return '<button type="button" data-a="' + a + '" title="' + (title || t) + '">' + t + '</button>'; };
+      h += '<div class="obar mbar">' + B('nn','＋ Crear nodo') + B('ln','🔗 Conectar') + B('un','✂ Desconectar') + B('tx','✎ Texto') + B('sx','Borrar nodo') + B('rm','🗑 Quitar mapa') + '</div>' +
+        '<div class="obar mbar"><span class="mlb">Forma</span>' + B('sr','▭','Rectángulo') + B('so','▢','Redondeado') + B('se','◯','Óvalo') + B('sd','◇','Rombo') +
+        '<select class="mfont" aria-label="Tipo de letra del nodo"><option value="">Tipo de letra…</option>' + FONTS.map(function(f){ return '<option value="font-' + f[0] + '">' + f[1] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="obar mbar"><span class="mlb">Color</span>' + SPAL.map(function(c, n){ return '<button type="button" class="msw" data-a="c' + n + '" style="background:' + c + '" aria-label="Color ' + (n + 1) + '"></button>'; }).join('') + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function buildBodyHTML(elements, isInteractive, removeCb, editCb){
+    var ph = '<p style="color: #95a5a6; font-style: italic;">Escribe tu contenido abajo para verlo aquí en tiempo real...</p>';
+    if(!elements || elements.length === 0) return ph;
+    var html = '';
+    elements.forEach(function(el, idx){
+      if(el.type === 'text'){
+        if((el.value || '').trim()){
+          html += '<div class="blk ' + fontOk(el.font) + '"' + (isInteractive ? ' onclick="' + editCb + '(' + idx + ')" title="Toca para editar este bloque"' : '') + '>' + textHTML(el.value) + '</div>';
+        }
+      } else if(el.type === 'image'){
+        html += '<div class="img-wrapper"><img src="' + escapeHtml(el.value) + '" alt="Apunte imagen">';
+        if(isInteractive) html += '<button class="remove-img-inline" onclick="' + removeCb + '(' + idx + ')"><i class="fas fa-times"></i></button>';
+        html += '</div>';
+      } else if(el.type === 'table' && el.rows){ html += tableHTML(el, idx, isInteractive); }
+      else if(el.type === 'map' && el.shapes){ el.links = el.links || []; html += mapHTML(el, idx, isInteractive); }
+      else if(el.type === 'math'){ html += mathHTML(el, idx, isInteractive); }
+    });
+    return html || ph;
+  }
+
+  // ----- firmas (compatible con apuntes viejos que solo tenían "signature") -----
+  function sigNormalize(note){
+    if(note && Array.isArray(note.signatures)){
+      return note.signatures.filter(function(x){ return x && typeof x.img === 'string' && x.img; }).map(function(x){ return { img: x.img, label: typeof x.label === 'string' ? x.label : '' }; });
+    }
+    if(note && typeof note.signature === 'string' && note.signature) return [{ img: note.signature, label: '' }];
+    return [];
+  }
+  function sigsHTML(list, interactive){
+    if(!list.length) return '';
+    var h = '<div class="notebook-signature' + (list.length > 1 ? ' multi' : '') + '">';
+    list.forEach(function(x, i){
+      h += '<div class="sig-item"><span>' + escapeHtml(x.label || 'Firma del profesor') + '</span><img src="' + escapeHtml(x.img) + '" alt="Firma">' +
+        (interactive ? '<button type="button" class="sig-remove" title="Quitar esta firma" aria-label="Quitar esta firma" onclick="removeSignature(' + i + ')"><i class="fas fa-times"></i></button>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+  window.removeSignature = function(i){
+    if(!tempSignatures[i]) return;
+    if(!confirm('¿Quitar esta firma del apunte?')) return;
+    tempSignatures.splice(i, 1); markDirty(); updateLivePreview();
+  };
+
+  function sheetHTML(note){
+    var d = note.date ? note.date.split('-').reverse().join('/') : '';
+    return '<div class="notebook-sheet"><div class="notebook-header"><span class="notebook-title ' + fontOk(note.titleFont) + '">' + escapeHtml(note.title || '') + '</span>' +
+      (d ? '<span class="notebook-date"><i class="fas fa-calendar-alt"></i> ' + d + '</span>' : '') + '</div><div class="notebook-body-content">' +
+      buildBodyHTML(note.elements || [], false, '', '') + '</div>' +
+      sigsHTML(sigNormalize(note), false) + '</div>';
+  }
+
+  // ===== INSERTAR TABLA / MAPA =====
+  function flushPending(){
+    if(editingElementIndex === null){
+      var t = noteContentInput.value.trim();
+      if(t){ tempElementsList.push({ type: 'text', value: t, font: currentTextFont }); noteContentInput.value = ''; }
+    } else { cancelElementEdit(); }
+  }
   window.addTable = function(){
     flushPending();
     var R = function(){ return ['', '', '']; };
@@ -6832,40 +6917,44 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 
 
 <style>
-#cjBtn{position:fixed;right:0;top:45%;z-index:900;display:none;writing-mode:vertical-rl;gap:8px;align-items:center;padding:14px 9px;border:0;border-radius:14px 0 0 14px;background:var(--primary);color:#fff;font:700 14px inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35)}
-.preview-controls.cajon{position:fixed!important;top:0;right:0;bottom:0;left:auto!important;width:min(340px,86vw);max-width:none!important;margin:0!important;border-radius:16px 0 0 16px!important;z-index:901;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:0 12px calc(20px + env(safe-area-inset-bottom,0px))!important;box-shadow:-8px 0 30px rgba(0,0,0,.45);transform:translateX(105%);visibility:hidden;-webkit-backdrop-filter:blur(30px) brightness(.55);backdrop-filter:blur(30px) brightness(.55);transition:transform .22s,visibility .22s}
-.preview-controls.cajon.abierto{transform:none;visibility:visible}
-.cajon>*{flex:0 0 auto}
-.cajon .symbols-toolbar,.cajon .font-toolbar{flex-wrap:wrap;overflow-x:hidden;touch-action:pan-y}
-.cajon .font-toolbar{max-height:150px;overflow-y:auto}
-.cj-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 0 10px;background:inherit;font-weight:700;color:var(--accent)}
-.cj-head button{border:0;border-radius:10px;padding:8px 14px;background:var(--primary);color:#fff;font-weight:700;cursor:pointer}
+.rib{display:flex;flex-direction:column;gap:8px;border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:6px}
+.rib-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.rib-tabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--accent);font:700 .78rem inherit;padding:8px 2px;cursor:pointer}
+.rib-tabs button.on{border-bottom-color:var(--primary);background:rgba(128,128,128,.18);border-radius:8px 8px 0 0}
+.rib-pane{display:none;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;overscroll-behavior:contain}
+.rib-pane.on{display:flex}
+.rib-pane>*{flex:0 0 auto}
+.rib .symbols-toolbar,.rib .font-toolbar{flex-wrap:wrap;overflow-x:hidden;max-height:none;touch-action:pan-y}
 #noteContentInput{min-height:180px}
-@media print{#cjBtn,.cajon{display:none!important}}
 </style>
 <script>
 (function(){
   var ed = document.getElementById('noteContentInput'); if(!ed) return;
-  var panel = ed.parentNode, d = document.createElement('aside'), b = document.createElement('button');
-  d.className = 'preview-controls cajon';
-  d.setAttribute('aria-label', 'Herramientas de edición');
-  d.innerHTML = '<div class="cj-head"><span>Herramientas</span><button type="button">✕ Cerrar</button></div>';
+  var panel = ed.parentNode, rib = document.createElement('div'), tabs = document.createElement('div'), panes = [];
+  rib.className = 'rib'; tabs.className = 'rib-tabs'; rib.appendChild(tabs);
+  ['Letra','Formato','Insertar','Símbolos'].forEach(function(name, k){
+    var b = document.createElement('button'), p = document.createElement('div');
+    b.type = 'button'; b.textContent = name; p.className = 'rib-pane'; panes.push(p);
+    b.onclick = function(){
+      var was = p.classList.contains('on');
+      panes.forEach(function(x, n){ x.classList.toggle('on', n === k && !was); tabs.children[n].classList.toggle('on', n === k && !was); });
+    };
+    tabs.appendChild(b); rib.appendChild(p);
+  });
+  ['titleFontToolbar','textFontToolbar'].forEach(function(id){
+    var t = document.getElementById(id); if(!t) return;
+    panes[0].appendChild(t.previousElementSibling); panes[0].appendChild(t);
+  });
+  var dest = 1;
   Array.prototype.slice.call(panel.children).forEach(function(n){
-    if(n.matches('.tb-title,.font-toolbar,.symbols-toolbar') || n.querySelector('#noteImageSingleInput')) d.appendChild(n);
+    if(n.matches('.tb-title')){
+      var x = n.textContent; dest = /Insertar/.test(x) ? 2 : /Símbolos|Matem/.test(x) ? 3 : 1;
+      panes[dest].appendChild(n);
+    } else if(n.matches('.symbols-toolbar')) panes[dest].appendChild(n);
+    else if(n.querySelector('#noteImageSingleInput')) panes[2].appendChild(n);
   });
-  b.type = 'button'; b.id = 'cjBtn'; b.innerHTML = '<i class="fas fa-screwdriver-wrench"></i> Herramientas';
-  document.body.appendChild(d); document.body.appendChild(b);
-  var visible = false;
-  function open(on){ d.classList.toggle('abierto', on); b.style.display = !on && visible ? 'flex' : 'none'; }
-  b.onclick = function(){ open(true); };
-  d.querySelector('.cj-head button').onclick = function(){ open(false); };
-  d.addEventListener('mousedown', function(e){ if(e.target.closest('.symbol-btn,.font-toolbar-btn')) e.preventDefault(); });
-  d.addEventListener('click', function(e){
-    var t = e.target.closest('button'); if(t && /addTable|addMap|addMath|openCalc/.test(t.getAttribute('onclick') || '') || t && t.id === 'openSignatureModalBtn') open(false);
-  });
-  d.addEventListener('change', function(e){ if(e.target.id === 'noteImageSingleInput') open(false); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') open(false); });
-  new IntersectionObserver(function(x){ visible = x[x.length - 1].isIntersecting; if(!ed.offsetParent) open(false); else b.style.display = visible && !d.classList.contains('abierto') ? 'flex' : 'none'; }).observe(panel);
+  panel.insertBefore(rib, ed);
+  rib.addEventListener('mousedown', function(e){ if(e.target.closest('.symbol-btn,.font-toolbar-btn')) e.preventDefault(); });
 })();
 </script>
 </body>
