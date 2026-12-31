@@ -7096,9 +7096,14 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   var AG = ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18'], DBK = ['subjects','notes','pin','theme'];
   var SK = 'gtu_sync_v1', user = null, busy = false;
   var box = document.createElement('button'); box.type = 'button'; box.id = 'gtuSync';
-  box.style.cssText = 'position:fixed;left:8px;bottom:64px;z-index:9000;display:none;border:0;border-radius:20px;padding:6px 12px;background:#111;color:#fff;font:600 12px sans-serif;cursor:pointer';
+  box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12px;white-space:nowrap;z-index:9000;display:none;border:0;border-radius:20px;padding:6px 12px;background:#111;color:#fff;font:600 12px sans-serif;cursor:pointer';
   document.body.appendChild(box);
-  function say(t){ box.textContent = t; }
+  var hideT;
+  // Aviso emergente: se oculta solo; si hay un error se queda para poder reintentar
+  function say(t){
+    clearTimeout(hideT); box.textContent = t; box.style.display = 'block';
+    if(t.indexOf('⚠') !== 0) hideT = setTimeout(function(){ box.style.display = 'none'; }, 2500);
+  }
   function collect(){
     return Promise.all(DBK.map(function(k){ return window.__gtuDB.get(k); })).then(function(v){
       var d = { agenda: {} };
@@ -7155,7 +7160,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
     }).then(function(){ busy = false; });
   }
   box.addEventListener('click', sync);
-  firebase.auth().onAuthStateChanged(function(u){ user = u; box.style.display = u ? 'block' : 'none'; if(u) setTimeout(sync, 1500); });
+  firebase.auth().onAuthStateChanged(function(u){ user = u; if(!u){ clearTimeout(hideT); box.style.display = 'none'; } if(u) setTimeout(sync, 1500); });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('online', sync);
   setInterval(function(){
