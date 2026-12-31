@@ -7169,5 +7169,16 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
   }, 10000);
 })();
 </script>
+<style>
+/* Batman en celular: sin efectos pesados que hacen parpadear o borrar partes de la pantalla */
+@media (max-width:820px), (pointer:coarse){
+  html.bat *,html.bat *::before,html.bat *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.bat .archivero-card,html.bat #appAgenda .agenda-card{background:#080c16!important;box-shadow:0 4px 14px rgba(0,0,0,.7)!important;animation:none!important}
+  html.bat .view-section.active,html.bat #appAgenda .section-content.active{animation:none!important}
+  html.bat .scanlines{display:none!important}
+  html.bat .bat-svg{filter:none!important;will-change:auto!important}
+  html.bat .signal-glow{mix-blend-mode:normal!important}
+}
+</style>
 </body>
 </html>
