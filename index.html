@@ -2105,6 +2105,47 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
 </style>
 <style>.day-task-item{flex-wrap:wrap}.lkb{margin:6px auto;width:auto}button.lkb[data-link]{background:none;color:inherit;border:1px solid currentColor;border-radius:8px;padding:4px 10px;flex-basis:100%}#lk{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#lk>div{background:#1d2230;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:380px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px}#lk .lkx{align-self:flex-end;background:none;border:0;color:#fff;font-size:1.2rem}.lkr{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #556;padding-top:8px}</style>
 <style>#lk label{display:flex;flex-direction:column;gap:6px;text-align:left}#lk input,#lk select{width:100%;box-sizing:border-box;margin:0;min-height:42px;max-width:none}</style>
+<style id="axCss">
+html:has(#appAgenda .day-modal.active) #appSwitcher,html:has(#appAgenda .edit-class-modal.active) #appSwitcher{visibility:hidden}
+#appAgenda .ax-label{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:var(--text-muted)}
+#appAgenda .ax-check{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--text-muted)}
+#appAgenda textarea.modal-input{resize:vertical;font-family:inherit}
+html #appAgenda .calendar-day .preview-dot.pri-alta,#appAgenda .ax-pri.pri-alta{background:#c62828!important;color:#fff!important;border-left-color:#ff8a80!important}
+html #appAgenda .calendar-day .preview-dot.pri-media,#appAgenda .ax-pri.pri-media{background:#a85d00!important;color:#fff!important;border-left-color:#ffcc66!important}
+html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{background:#1e7d46!important;color:#fff!important;border-left-color:#8ee6ac!important}
+#appAgenda .ax-pri{align-self:flex-start;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:8px}
+#appAgenda .ax-rep{font-size:.72rem;color:var(--text-muted)}
+#appAgenda .ax-sub{display:flex;flex-direction:column;gap:4px;color:#fff;font-size:.85rem}
+#appAgenda .ax-sub progress{width:100%;height:6px}
+#appAgenda .ax-sub label{display:flex;gap:8px;align-items:center;min-height:28px}
+#appAgenda .ax-sub label.done span{text-decoration:line-through;opacity:.6}
+#appAgenda .ax-att{margin-top:6px;width:100%;min-height:34px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font-family:inherit;font-weight:600;font-size:.75rem;cursor:pointer}
+#appAgenda .ax-att.warn{background:#8a4b00}#appAgenda .ax-att.over{background:#b71c1c}
+#appAgenda #gradesContainer{display:flex;flex-direction:column;gap:10px}
+#appAgenda .ax-card{background:#161c2b;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;overflow:hidden}
+#appAgenda .ax-sum{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px;background:none;border:0;color:#fff;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer;text-align:left}
+#appAgenda .ax-avg{font-size:1.25rem}
+#appAgenda .ax-body{display:flex;flex-direction:column;gap:8px;padding:0 12px 12px}
+#appAgenda .ax-grid{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px 30px;gap:6px;align-items:center}
+#appAgenda .ax-th{font-size:.7rem;color:#aab4c8}
+#appAgenda .ax-grid button{background:none;border:0;color:#ff8a80;font-size:1rem;cursor:pointer}
+#appAgenda .ax-body input,#appAgenda .ax-body select,#axPop input,#axPop select{width:100%;min-width:0;box-sizing:border-box;min-height:40px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#0d111c;color:#fff;font-size:16px;color-scheme:dark}
+.ax-two{display:flex;gap:8px}.ax-two>*{flex:1;min-width:0}
+#appAgenda .ax-body label,#axPop label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:.75rem;color:#aab4c8;text-align:left}
+#appAgenda .ax-body small{color:#aab4c8}
+.ax-big{font-size:1.8rem;font-weight:800;color:#fff}.ax-big small{font-size:.75rem;font-weight:400;color:#aab4c8}
+.ax-alert{padding:8px 10px;border-radius:8px;font-size:.85rem;background:#26304a;color:#fff}
+.ax-alert.main{background:#1f4e8c;font-weight:700}.ax-alert.ok{background:#1e6b40}.ax-alert.bad,.ax-alert.over{background:#a32020}.ax-alert.warn{background:#8a4b00}
+.ax-warn{color:#ffb74d}.ax-over{color:#ff6b6b}
+.ax-btn{min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#2b3550;color:#fff;font-weight:700;cursor:pointer}
+#appAgenda .ax-btn{width:100%}
+.ax-btn.primary{background:#1f5fbf}.ax-btn.danger{background:#a32020}.ax-btn.warn{background:#8a4b00}
+#axPop{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px}
+#axPop>div{background:#1d2230;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:380px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+#axPop>div>*{flex-shrink:0}#axPop small{color:#aab4c8;line-height:1.5}#axPop hr{width:100%;border:0;border-top:1px solid rgba(255,255,255,.15)}
+#axPop .ax-head,#axPop .ax-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#axPop .ax-x,#axPop .ax-row button{background:none;border:0;color:#fff;cursor:pointer;min-height:32px}#axPop .ax-row button{color:#ff8a80}
+</style>
 </head>
 <body>
 <div id="gtuLock"><div class="gtuBox">
@@ -2241,6 +2282,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
   <div class="nav-tabs">
     <button class="tab-btn active" data-target="tasksSection"><i class="fas fa-calendar-days"></i> Calendario</button>
     <button class="tab-btn" data-target="scheduleSection"><i class="fas fa-clock"></i> Horario</button>
+    <button class="tab-btn" data-target="gradesSection"><i class="fas fa-graduation-cap"></i> Notas</button>
   </div>
 
   <!-- APARTADO 1: CALENDARIO -->
@@ -2267,6 +2309,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       <button class="subtle-save-btn" id="manualSaveBtn">
         <i class="fas fa-cloud-arrow-up"></i> Guardar cambios de tareas
       </button>
+      <button type="button" class="subtle-save-btn ax-export"><i class="fas fa-mobile-screen"></i> Enviar a mi calendario</button>
     </div>
   </div>
 
@@ -2280,6 +2323,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     </div>
 
     <div class="schedule-grid" id="scheduleGridContainer"></div>
+    <div class="save-action-container"><button type="button" class="subtle-save-btn ax-export"><i class="fas fa-mobile-screen"></i> Enviar a mi calendario</button></div>
 
     <div class="add-class-form">
       <span style="color:#ffaa55; font-weight:700; font-size:0.95rem;"><i class="fas fa-plus-circle"></i> Agregar al horario o receso</span>
@@ -2313,6 +2357,11 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       </div>
     </div>
   </div>
+
+  <!-- APARTADO 3: CALIFICACIONES -->
+  <div class="section-content" id="gradesSection">
+    <div id="gradesContainer"></div>
+  </div>
 </div>
 
 <!-- MODAL DETALLADO DE CADA DÍA -->
@@ -2345,6 +2394,11 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
           <input type="date" id="taskEndDateInput" class="modal-input">
         </div>
       </div>
+
+      <label class="ax-label">Prioridad<select id="taskPriorityInput" class="modal-input"><option value="alta">🔴 Alta</option><option value="media">🟠 Media</option><option value="baja">🟢 Baja</option></select></label>
+      <label class="ax-label">Pasos (uno por línea, opcional)<textarea id="taskSubtasksInput" class="modal-input" rows="3" placeholder="Investigar&#10;Hacer diapositivas&#10;Entregar"></textarea></label>
+      <label class="ax-label">Repetir<select id="taskRepeatInput" class="modal-input"><option value="">No se repite</option><option value="daily">Cada día</option><option value="weekly">Cada semana</option><option value="biweekly">Cada 2 semanas</option><option value="monthly">Cada mes</option></select></label>
+      <div id="taskRepeatBox" class="ax-label" style="display:none"><span id="taskRepeatHint"></span><label class="ax-label">Repetir hasta<input type="date" id="taskRepeatUntilInput" class="modal-input"></label></div>
 
       <button class="btn" id="addTaskInDayBtn" style="padding: 10px; font-size: 0.9rem;"><i class="fas fa-plus"></i> Guardar tarea</button>
     </div>
@@ -2417,6 +2471,10 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
         <label style="font-size:0.75rem; color:var(--text-muted);">Fecha Final:</label>
         <input type="date" id="editTaskEndDateInput" class="modal-input">
       </div>
+
+      <label class="ax-label">Prioridad<select id="editTaskPriorityInput" class="modal-input"><option value="">Sin etiqueta</option><option value="alta">🔴 Alta</option><option value="media">🟠 Media</option><option value="baja">🟢 Baja</option></select></label>
+      <label class="ax-label">Pasos (uno por línea)<textarea id="editTaskSubtasksInput" class="modal-input" rows="4"></textarea></label>
+      <label class="ax-check" id="editTaskSeriesRow"><input type="checkbox" id="editTaskSeriesInput"> Aplicar también a las siguientes repeticiones (sin cambiar sus fechas)</label>
 
       <button class="btn" id="saveEditTaskBtn" style="margin-top:5px;"><i class="fas fa-save"></i> Guardar Cambios</button>
     </div>
@@ -3047,8 +3105,15 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       return !t.completed && diasPara(t) <= 3;
     }).sort(function(x, y){ return diasPara(x) - diasPara(y); });
 
-    if(upcomingOrOverdue.length > 0){
+    var data = getExtra();
+    var attWarnings = Object.keys(data.att).map(function(k){ var a = data.att[k]; return { name: a.name, i: attInfo(a.name, data) }; }).filter(function(x){ return x.i.level; });
+
+    if(upcomingOrOverdue.length > 0 || attWarnings.length > 0){
       var html = '';
+      attWarnings.forEach(function(x){
+        html += '<div class="alert-item"><span class="al-title"><strong>[' + esc(x.name) + ']</strong> Faltas: ' + x.i.total + ' de ' + x.i.max + '</span><span class="al-date"><i class="fas fa-triangle-exclamation"></i> ' + x.i.msg + '</span></div>';
+      });
+      if(attWarnings.length) alertModal.querySelector('h3').textContent = '¡Avisos!';
       upcomingOrOverdue.forEach(function(t){
         var d = diasPara(t);
         var label = d < 0 ? '¡VENCIDA!' : d === 0 ? '¡VENCE HOY!' : d === 1 ? 'Vence mañana' : 'Vence en ' + d + ' días';
@@ -3107,12 +3172,13 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
         return dayTime >= startT && dayTime <= endT;
       });
 
+      dayTasks.sort(byImportance);
       var maxVisibleTasks = 2;
       var tasksPreviewHTML = '<div class="calendar-tasks-preview">';
       
       for(var j = 0; j < Math.min(dayTasks.length, maxVisibleTasks); j++){
         var t = dayTasks[j];
-        tasksPreviewHTML += '<div class="preview-dot ' + (t.completed ? 'completed' : '') + '">' + t.subject + '</div>';
+        tasksPreviewHTML += '<div class="preview-dot ' + (t.completed ? 'completed' : '') + (PRI[t.priority] ? ' pri-' + t.priority : '') + '">' + esc(t.subject) + '</div>';
       }
 
       if(dayTasks.length > maxVisibleTasks){
@@ -3172,6 +3238,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     taskImageInput.value = '';
     taskStartDateInput.value = dateStr;
     taskEndDateInput.value = dateStr;
+    resetTaskExtras(dateStr);
     renderDayTasks();
     dayModal.classList.add('active');
   }
@@ -3191,9 +3258,10 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       return;
     }
 
+    dayTasks.sort(byImportance);
     var subjectCounts = {};
     tasks.forEach(function(t){
-      if(!t.completed){
+      if(!t.completed && isRelevant(t)){
         subjectCounts[t.subject] = (subjectCounts[t.subject] || 0) + 1;
       }
     });
@@ -3212,7 +3280,10 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       html += '<span class="dt-subject"><i class="fas fa-book"></i> ' + t.subject + '</span>';
       html += '<span class="dt-subject-count">' + countLabel + '</span>';
       html += '</div>';
+      if(PRI[t.priority]) html += '<span class="ax-pri pri-' + t.priority + '">Prioridad ' + PRI[t.priority] + '</span>';
+      if(t.seriesId) html += '<span class="ax-rep"><i class="fas fa-repeat"></i> Se repite</span>';
       html += '<span class="dt-title">' + t.title + '</span>';
+      html += taskExtrasHTML(t);
       if(t.image){
         html += '<img src="' + t.image + '" class="dt-img-preview" alt="Adjunto tarea">';
       }
@@ -3245,19 +3316,33 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       return;
     }
 
+    var priority = $('taskPriorityInput').value;
+    var subtasks = parseSubtasks($('taskSubtasksInput').value);
+    var repeat = $('taskRepeatInput').value;
+    var until = $('taskRepeatUntilInput').value;
+    if(repeat && (!until || until < startDate)){
+      alert('Elige hasta qué fecha se repite (posterior a la inicial).');
+      return;
+    }
+
     function saveNewTask(imgData){
       var tasks = getTasks();
-      tasks.push({
+      var base = {
         id: Date.now(),
         subject: subject,
         title: title,
         image: imgData || '',
         startDate: startDate,
         endDate: endDate,
-        completed: false
-      });
+        completed: false,
+        priority: priority,
+        subtasks: subtasks
+      };
+      tasks = tasks.concat(repeat ? buildSeries(base, repeat, until) : [base]);
 
-      saveTasks(tasks);
+      try{ saveTasks(tasks); }
+      catch(e){ alert('No hay espacio para guardar. Prueba sin imagen o con menos repeticiones.'); return; }
+      resetTaskExtras(startDate);
       taskTitleInput.value = '';
       taskImageInput.value = '';
       renderDayTasks();
@@ -3287,6 +3372,8 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
 
   window.deleteTaskModal = function(id){
     var tasks = getTasks();
+    var target = tasks.find(function(t){ return t.id === id; });
+    if(target && target.seriesId){ askDeleteSeries(target); return; }
     tasks = tasks.filter(function(t){ return t.id !== id; });
     saveTasks(tasks);
     renderDayTasks();
@@ -3329,7 +3416,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     });
 
     tasks.forEach(function(t){
-      if(!t.completed){
+      if(!t.completed && isRelevant(t)){
         if(uniqueSubjectsMap[t.subject] !== undefined){
           uniqueSubjectsMap[t.subject]++;
         } else {
@@ -3383,6 +3470,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
           if(c.professor && !isRecess) html += '<span class="class-professor"><i class="fas fa-chalkboard-user"></i> ' + c.professor + '</span>';
           html += '<span class="class-time"><i class="fas fa-clock"></i> ' + (c.time || 'Libre') + '</span>';
           if(c.room) html += '<span class="class-room"><i class="fas fa-map-marker-alt"></i> ' + c.room + '</span>';
+          if(!isRecess) html += attButtonHTML(day, c);
           html += '</div>';
         });
       }
@@ -3445,6 +3533,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
 
     if(itemIndex !== -1){
       var item = schedule[oldDay].splice(itemIndex, 1)[0];
+      var previousName = item.name;
       item.name = name;
       item.type = type;
       item.professor = professor;
@@ -3455,6 +3544,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       schedule[newDay].push(item);
 
       saveSchedule(schedule);
+      moveExtra(previousName, name);
       renderSchedule();
       editClassModal.classList.remove('active');
     }
@@ -3529,6 +3619,10 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     editTaskTitleInput.value = task.title;
     editTaskStartDateInput.value = task.startDate;
     editTaskEndDateInput.value = task.endDate;
+    $('editTaskPriorityInput').value = task.priority || '';
+    $('editTaskSubtasksInput').value = (task.subtasks || []).map(function(s){ return s.text; }).join('\n');
+    $('editTaskSeriesInput').checked = false;
+    $('editTaskSeriesRow').style.display = task.seriesId ? 'flex' : 'none';
 
     editTaskModal.classList.add('active');
   };
@@ -3562,6 +3656,17 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       tasks[taskIndex].title = title;
       tasks[taskIndex].startDate = startDate;
       tasks[taskIndex].endDate = endDate;
+      var edited = tasks[taskIndex], text = $('editTaskSubtasksInput').value;
+      edited.priority = $('editTaskPriorityInput').value;
+      edited.subtasks = parseSubtasks(text, edited.subtasks);
+      if(edited.seriesId && $('editTaskSeriesInput').checked){
+        tasks.forEach(function(t){
+          if(t !== edited && t.seriesId === edited.seriesId && t.id > edited.id){
+            t.subject = subject; t.title = title; t.priority = edited.priority;
+            t.subtasks = parseSubtasks(text, t.subtasks);
+          }
+        });
+      }
       
       saveTasks(tasks);
       renderDayTasks();
@@ -3570,6 +3675,426 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       editTaskModal.classList.remove('active');
     }
   });
+
+  /* ===================== Extras: calificaciones, asistencias, tareas y .ics ===================== */
+  var EXTRA_KEY = 'gtu_agenda_extra_v1';
+  var PRI = { alta: 'Alta', media: 'Media', baja: 'Baja' };
+  var PRI_ORDER = { alta: 0, media: 1, baja: 3 };
+  var WEEK = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function plainNorm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+  function subKey(n){ return plainNorm(n).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function(w){ return w && !/^(de|del|en|el|la|los|las|e|y)$/.test(w); }).join(' ') || plainNorm(n); }
+  function iso(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fromIso(s){ return new Date(parseLocalDate(s)); }
+  function nice(s){ return s.split('-').reverse().join('/'); }
+  function num(v){ if(v === '' || v == null) return null; var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; }
+
+  function getExtra(){
+    var d = null;
+    try{ d = JSON.parse(localStorage.getItem(EXTRA_KEY)); }catch(e){}
+    d = d || {};
+    d.grades = d.grades || {}; d.att = d.att || {};
+    return d;
+  }
+  function saveExtra(d){
+    try{ localStorage.setItem(EXTRA_KEY, JSON.stringify(d)); }
+    catch(e){ alert('No hay espacio en el dispositivo para guardar.'); }
+  }
+
+  function popup(title, body){
+    closePopup();
+    var m = document.createElement('div'); m.id = 'axPop';
+    m.innerHTML = '<div role="dialog" aria-modal="true"><div class="ax-head"><b>' + esc(title) + '</b><button type="button" class="ax-x" aria-label="Cerrar">✕</button></div>' + body + '</div>';
+    m.addEventListener('click', function(e){ if(e.target === m || e.target.closest('.ax-x')) closePopup(); });
+    document.body.appendChild(m);
+    return m;
+  }
+  function closePopup(){
+    var m = document.getElementById('axPop'); if(!m) return;
+    m.removeAttribute('id');
+    m.querySelectorAll('input').forEach(function(i){ i.onchange = null; });   // quitar un campo con foco vuelve a disparar "change"
+    m.remove();
+  }
+
+  /* ---------- Prioridad, subtareas y repetición ---------- */
+  function byImportance(a, b){
+    function rank(t){ return (t.completed ? 10 : 0) + (t.priority in PRI_ORDER ? PRI_ORDER[t.priority] : 2); }
+    return rank(a) - rank(b);
+  }
+  /* De una serie repetida solo cuentan como "pendientes" las que ya están cerca (7 días) */
+  function isRelevant(t){
+    if(!t.seriesId) return true;
+    var limit = new Date(); limit.setHours(0, 0, 0, 0); limit.setDate(limit.getDate() + 7);
+    return parseLocalDate(t.endDate) <= limit.getTime();
+  }
+  window.__gtuRelevant = isRelevant;
+
+  function parseSubtasks(text, previous){
+    var old = (previous || []).slice();
+    return String(text).split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+      var i = old.findIndex(function(s){ return s.text === l; });
+      var done = i > -1 ? old.splice(i, 1)[0].done : false;
+      return { text: l, done: done };
+    });
+  }
+  function shiftDate(s, freq, n){
+    var d = fromIso(s);
+    if(freq === 'monthly'){
+      var day = d.getDate(), t = new Date(d.getFullYear(), d.getMonth() + n, 1);
+      t.setDate(Math.min(day, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
+      return iso(t);
+    }
+    d.setDate(d.getDate() + n * ({ daily: 1, weekly: 7, biweekly: 14 })[freq]);
+    return iso(d);
+  }
+  function buildSeries(base, freq, until){
+    var list = [], series = base.id;
+    for(var n = 0; n < 150; n++){
+      var start = shiftDate(base.startDate, freq, n);
+      if(parseLocalDate(start) > parseLocalDate(until)) break;
+      list.push(Object.assign({}, base, {
+        id: base.id + n, seriesId: series, repeat: freq, startDate: start, endDate: shiftDate(base.endDate, freq, n),
+        image: n === 0 ? base.image : '', subtasks: base.subtasks.map(function(s){ return { text: s.text, done: false }; })
+      }));
+    }
+    return list;
+  }
+  function $(id){ return document.getElementById(id); }
+  function repeatHint(){
+    var f = $('taskRepeatInput').value, start = taskStartDateInput.value;
+    $('taskRepeatBox').style.display = f ? 'flex' : 'none';
+    if(!f || !start) return;
+    var day = fromIso(start).toLocaleDateString('es-MX', { weekday: 'long' });
+    var txt = { daily: 'Todos los días', weekly: 'Cada ' + day, biweekly: 'Cada dos semanas, en ' + day, monthly: 'Cada mes, el día ' + fromIso(start).getDate() }[f];
+    $('taskRepeatHint').textContent = txt + ' (según la fecha inicial).';
+  }
+  function resetTaskExtras(dateStr){
+    $('taskPriorityInput').value = 'media';
+    $('taskSubtasksInput').value = '';
+    $('taskRepeatInput').value = '';
+    $('taskRepeatUntilInput').value = shiftDate(dateStr, 'monthly', 4);
+    repeatHint();
+  }
+  $('taskRepeatInput').addEventListener('change', repeatHint);
+  taskStartDateInput.addEventListener('change', repeatHint);
+
+  window.toggleSubtask = function(id, i){
+    var tasks = getTasks();
+    tasks.forEach(function(t){ if(t.id === id && t.subtasks && t.subtasks[i]) t.subtasks[i].done = !t.subtasks[i].done; });
+    saveTasks(tasks); renderDayTasks();
+  };
+  function taskExtrasHTML(t){
+    var html = '';
+    if(t.subtasks && t.subtasks.length){
+      var done = t.subtasks.filter(function(s){ return s.done; }).length;
+      html += '<div class="ax-sub"><small>' + done + ' de ' + t.subtasks.length + ' pasos</small><progress value="' + done + '" max="' + t.subtasks.length + '"></progress>';
+      t.subtasks.forEach(function(s, i){
+        html += '<label class="' + (s.done ? 'done' : '') + '"><input type="checkbox" ' + (s.done ? 'checked' : '') + ' onchange="toggleSubtask(' + t.id + ',' + i + ')"><span>' + esc(s.text) + '</span></label>';
+      });
+      html += '</div>';
+    }
+    return html;
+  }
+  function askDeleteSeries(task){
+    var m = popup('Eliminar tarea repetida', '<p>' + esc(task.title) + ' · ' + nice(task.endDate) + '</p><button type="button" class="ax-btn" data-a="one">Solo esta</button><button type="button" class="ax-btn danger" data-a="next">Esta y las siguientes</button>');
+    m.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = function(){
+      var all = b.dataset.a === 'next';
+      saveTasks(getTasks().filter(function(t){
+        return !(t.id === task.id || (all && t.seriesId === task.seriesId && t.startDate >= task.startDate));
+      }));
+      closePopup(); renderDayTasks(); renderCalendar(); renderSchedule();
+    }; });
+  }
+
+  /* ---------- Asistencias ---------- */
+  function attInfo(name, data){
+    var a = (data || getExtra()).att[subKey(name)] || {};
+    var log = a.log || [], perF = a.perF == null ? 3 : a.perF, max = a.max == null ? null : a.max;
+    var f = log.filter(function(x){ return x.type === 'F'; }).length, r = log.length - f;
+    var total = f + (perF > 0 ? Math.floor(r / perF) : 0);
+    var level = '', msg = '';
+    if(max != null){
+      if(total > max){ level = 'over'; msg = 'Rebasaste el límite de faltas'; }
+      else if(total === max){ level = 'warn'; msg = 'Estás en el límite: una falta más y lo rebasas'; }
+      else if(total >= Math.ceil(max * 0.75)){ level = 'warn'; msg = 'Cerca del límite: te quedan ' + (max - total); }
+    }
+    return { log: log, perF: perF, max: max, f: f, r: r, total: total, level: level, msg: msg };
+  }
+  function attButtonHTML(day, c){
+    var i = attInfo(c.name);
+    var txt = i.log.length || i.max != null ? 'Faltas ' + i.total + (i.max != null ? '/' + i.max : '') + ' · Retardos ' + i.r : 'Marcar falta o retardo';
+    return '<button type="button" class="ax-att ' + i.level + '" data-att="' + c.id + '" data-day="' + esc(day) + '"><i class="fas ' + (i.level ? 'fa-triangle-exclamation' : 'fa-user-check') + '"></i> ' + txt + '</button>';
+  }
+  function lastDateFor(day){
+    var target = WEEK.indexOf(plainNorm(day)), d = new Date();
+    if(target > -1) d.setDate(d.getDate() - ((d.getDay() - target + 7) % 7));
+    return iso(d);
+  }
+  function openAttendance(name, day, dateValue){
+    var i = attInfo(name), key = subKey(name);
+    var rows = i.log.slice().sort(function(a, b){ return b.date.localeCompare(a.date); }).map(function(x){
+      return '<div class="ax-row"><span>' + (x.type === 'F' ? 'Falta' : 'Retardo') + ' · ' + nice(x.date) + '</span><button type="button" data-del="' + x.id + '">Quitar</button></div>';
+    }).join('');
+    var m = popup(name,
+      (i.msg ? '<div class="ax-alert ' + i.level + '">' + i.msg + '</div>' : '') +
+      '<div class="ax-big">' + i.total + (i.max != null ? ' <small>de ' + i.max + ' faltas</small>' : ' <small>faltas</small>') + '</div>' +
+      '<small>' + i.f + ' faltas y ' + i.r + ' retardos' + (i.perF > 0 ? ' (' + i.perF + ' retardos = 1 falta)' : '') + '</small>' +
+      '<label>Fecha<input type="date" id="axDate" value="' + (dateValue || lastDateFor(day)) + '"></label>' +
+      '<div class="ax-two"><button type="button" class="ax-btn danger" data-add="F">+ Falta</button><button type="button" class="ax-btn warn" data-add="R">+ Retardo</button></div>' +
+      '<div class="ax-two"><label>Límite de faltas<input type="number" min="0" id="axMax" placeholder="Sin límite" value="' + (i.max == null ? '' : i.max) + '"></label>' +
+      '<label>Retardos por falta<input type="number" min="0" id="axPer" value="' + i.perF + '"></label></div>' +
+      (rows || '<small>Sin registros todavía.</small>'));
+    function change(fn){
+      var data = getExtra(), a = data.att[key] = data.att[key] || {};
+      a.name = name; a.log = a.log || []; fn(a); saveExtra(data); renderSchedule();
+      openAttendance(name, day, $('axDate').value);
+    }
+    m.querySelectorAll('[data-add]').forEach(function(b){ b.onclick = function(){
+      var date = $('axDate').value; if(!date){ alert('Elige la fecha.'); return; }
+      change(function(a){ a.log.push({ id: Date.now(), date: date, type: b.dataset.add }); });
+    }; });
+    m.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){
+      change(function(a){ a.log = a.log.filter(function(x){ return String(x.id) !== b.dataset.del; }); });
+    }; });
+    function limit(id, prop){ $(id).onchange = function(){
+      var v = num(this.value);
+      change(function(a){ if(v == null || v < 0) delete a[prop]; else a[prop] = Math.floor(v); });
+    }; }
+    limit('axMax', 'max'); limit('axPer', 'perF');
+  }
+  scheduleGridContainer.addEventListener('click', function(e){
+    var b = e.target.closest('[data-att]'); if(!b) return;
+    var c = (getSchedule()[b.dataset.day] || []).find(function(x){ return String(x.id) === b.dataset.att; });
+    if(c) openAttendance(c.name, b.dataset.day);
+  });
+  /* Si se renombra una materia en el horario, sus faltas y calificaciones la siguen */
+  function moveExtra(oldName, newName){
+    var from = subKey(oldName), to = subKey(newName);
+    if(from === to) return;
+    var s = getSchedule();
+    var stillUsed = Object.keys(s).some(function(d){ return s[d].some(function(c){ return c.type !== 'recess' && subKey(c.name) === from; }); });
+    if(stillUsed) return;
+    var data = getExtra();
+    ['grades', 'att'].forEach(function(k){ if(data[k][from] && !data[k][to]){ data[k][to] = data[k][from]; data[k][to].name = newName; delete data[k][from]; } });
+    saveExtra(data);
+  }
+
+  /* ---------- Calificaciones ---------- */
+  var openGrade = '';
+  function allSubjects(){
+    var map = new Map();
+    function add(n){ if(!n || n === 'General') return; var k = subKey(n); if(!map.has(k)) map.set(k, n); }
+    var s = getSchedule();
+    getDays().forEach(function(d){ (s[d] || []).forEach(function(c){ if(c.type !== 'recess') add(c.name); }); });
+    if(window.__gtuSubjectNames) window.__gtuSubjectNames().forEach(add);
+    var data = getExtra();
+    Object.keys(data.grades).forEach(function(k){ add(data.grades[k].name); });
+    return map;
+  }
+  function gradeEntry(data, key, name){
+    var g = data.grades[key] = data.grades[key] || {};
+    g.name = g.name || name;
+    g.cfg = g.cfg || { max: 10, pass: 6, exempt: 8, finalW: 30, finalG: null };
+    g.items = g.items || [];
+    return g;
+  }
+  function up(v){ return (Math.ceil(v * 10 - 1e-7) / 10).toFixed(1); }
+  function compute(g){
+    var c = g.cfg, F = c.finalW || 0, gradedW = 0, points = 0, totalW = 0;
+    g.items.forEach(function(x){
+      var w = x.w || 0; totalW += w;
+      if(x.g != null){ gradedW += w; points += x.g * w; }
+    });
+    var out = { avg: gradedW ? points / gradedW : null, lines: [] };
+    function line(type, text){ out.lines.push({ type: type, text: text }); }
+    if(totalW + F > 100.001){ line('bad', 'Los pesos suman ' + +(totalW + F).toFixed(2) + '% (evaluaciones ' + +totalW.toFixed(2) + '% + final ' + F + '%). Deben sumar 100%.'); return out; }
+    var pending = Math.max(0, 100 - F - gradedW), base = 100 - F;
+    if(100 - F - totalW > 0.001) line('info', 'Falta registrar ' + +(100 - F - totalW).toFixed(2) + '% de evaluaciones; se cuenta como pendiente.');
+
+    if(F > 0 && base > 0){
+      if(pending < 0.001){
+        var pre = points / base;
+        line(pre >= c.exempt - 1e-9 ? 'ok' : 'bad', pre >= c.exempt - 1e-9 ? '¡Exentas! Promedio antes del final: ' + pre.toFixed(2) : 'No alcanzas a exentar (promedio ' + pre.toFixed(2) + ', se pide ' + c.exempt + ').');
+      } else {
+        var ex = (c.exempt * base - points) / pending;
+        if(ex <= 0) line('ok', 'Ya tienes asegurado exentar.');
+        else if(ex > c.max + 1e-9) line('bad', 'Para exentar ya no alcanza, ni sacando ' + c.max + ' en lo que falta.');
+        else line('info', 'Para exentar: promedia ' + up(ex) + ' en lo que falta antes del final (' + +pending.toFixed(2) + '%).');
+      }
+    }
+
+    if(F > 0 && c.finalG != null){
+      var total = (points + c.finalG * F) / (gradedW + F);
+      if(pending < 0.001) line(total >= c.pass - 1e-9 ? 'ok' : 'bad', 'Calificación de la materia: ' + total.toFixed(2) + (total >= c.pass - 1e-9 ? ' · Aprobada' : ' · No aprobada'));
+      else line('info', 'Con el final capturado vas en ' + total.toFixed(2) + '; faltan evaluaciones.');
+      return out;
+    }
+    var rest = pending + F;
+    if(rest < 0.001){
+      var done = points / 100;
+      line(done >= c.pass - 1e-9 ? 'ok' : 'bad', 'Calificación final: ' + done.toFixed(2) + (done >= c.pass - 1e-9 ? ' · Aprobada' : ' · No aprobada'));
+      return out;
+    }
+    var need = (c.pass * 100 - points) / rest;
+    if(need <= 0) line('ok', 'Ya tienes asegurado aprobar.');
+    else if(need > c.max + 1e-9) line('bad', 'Para pasar ya no alcanza, ni sacando ' + c.max + ' en lo que falta.');
+    else if(F > 0 && pending < 0.001) line('main', 'Para pasar necesitas ' + up(need) + ' en el final.');
+    else {
+      line('main', 'Para pasar: promedia ' + up(need) + ' en todo lo que falta (' + +rest.toFixed(2) + '%' + (F > 0 ? ', final incluido' : '') + ').');
+      if(F > 0 && out.avg != null){
+        var onFinal = (c.pass * 100 - points - out.avg * pending) / F;
+        line('info', 'Si en lo pendiente mantienes ' + out.avg.toFixed(2) + ', en el final necesitas ' + (onFinal <= 0 ? '0' : onFinal > c.max + 1e-9 ? 'más de ' + c.max + ' (no alcanza)' : up(onFinal)) + '.');
+      }
+    }
+    return out;
+  }
+  function resultHTML(g){
+    var r = compute(g);
+    return '<div class="ax-big">' + (r.avg == null ? '—' : r.avg.toFixed(2)) + ' <small>promedio actual</small></div>' +
+      r.lines.map(function(l){ return '<div class="ax-alert ' + l.type + '">' + esc(l.text) + '</div>'; }).join('');
+  }
+  function renderGrades(){
+    var box = $('gradesContainer'), data = getExtra(), subs = allSubjects(), html = '';
+    if(!subs.size){ box.innerHTML = '<div class="empty-msg">Agrega materias en la pestaña Horario para registrar calificaciones.</div>'; return; }
+    subs.forEach(function(name, key){
+      var g = gradeEntry(data, key, name), r = compute(g), i = attInfo(name, data), open = openGrade === key;
+      html += '<div class="ax-card" data-key="' + esc(key) + '"><button type="button" class="ax-sum" data-g="toggle" aria-expanded="' + open + '"><span>' + esc(name) +
+        (i.level ? ' <i class="fas fa-triangle-exclamation ax-' + i.level + '" title="' + i.msg + '"></i>' : '') +
+        '</span><b class="ax-avg">' + (r.avg == null ? '—' : r.avg.toFixed(2)) + '</b></button>';
+      if(open){
+        var c = g.cfg;
+        function field(label, prop, v){ return '<label>' + label + '<input type="number" step="any" min="0" data-cfg="' + prop + '" value="' + (v == null ? '' : v) + '"></label>'; }
+        html += '<div class="ax-body"><div class="ax-result">' + resultHTML(g) + '</div>';
+        html += '<div class="ax-grid ax-th"><span>Parcial / tarea</span><span>Peso %</span><span>Nota</span><span></span></div>';
+        g.items.forEach(function(x){
+          html += '<div class="ax-grid" data-item="' + x.id + '"><input data-f="name" value="' + esc(x.name) + '" aria-label="Nombre"><input type="number" step="any" min="0" max="100" data-f="w" value="' + (x.w == null ? '' : x.w) + '" aria-label="Peso en porcentaje"><input type="number" step="any" min="0" data-f="g" value="' + (x.g == null ? '' : x.g) + '" placeholder="—" aria-label="Calificación"><button type="button" data-g="del" aria-label="Quitar">✕</button></div>';
+        });
+        html += '<button type="button" class="ax-btn" data-g="add">+ Agregar parcial o tarea</button>';
+        html += '<div class="ax-two">' + field('Peso del final %', 'finalW', c.finalW) + field('Nota del final', 'finalG', c.finalG) + '</div>';
+        html += '<div class="ax-two">' + field('Para pasar', 'pass', c.pass) + field('Para exentar', 'exempt', c.exempt) +
+          '<label>Escala<select data-cfg="max"><option value="10"' + (c.max === 10 ? ' selected' : '') + '>0 a 10</option><option value="100"' + (c.max === 100 ? ' selected' : '') + '>0 a 100</option></select></label></div>';
+        html += '<small>Pon peso 0 en el final si la materia no tiene. Cada materia es distinta: revisa los pesos y mínimos de tu programa. No se aplica redondeo.</small></div>';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  }
+  function gradeChange(target, fn){
+    var card = target.closest('.ax-card'), key = card.dataset.key, data = getExtra();
+    var g = gradeEntry(data, key, allSubjects().get(key));
+    fn(g); saveExtra(data); return { card: card, g: g };
+  }
+  $('gradesContainer').addEventListener('click', function(e){
+    var b = e.target.closest('[data-g]'); if(!b) return;
+    var key = b.closest('.ax-card').dataset.key;
+    if(b.dataset.g === 'toggle'){ openGrade = openGrade === key ? '' : key; }
+    else gradeChange(b, function(g){
+      if(b.dataset.g === 'add') g.items.push({ id: Date.now(), name: 'Evaluación ' + (g.items.length + 1), w: null, g: null });
+      else g.items = g.items.filter(function(x){ return String(x.id) !== b.closest('[data-item]').dataset.item; });
+    });
+    renderGrades();
+  });
+  function clamp(v, max){ return v == null ? null : Math.max(0, Math.min(max, v)); }
+  function gradeInput(e){
+    var t = e.target;
+    if(!t.dataset.f && !t.dataset.cfg) return;
+    var res = gradeChange(t, function(g){
+      var c = g.cfg;
+      if(t.dataset.cfg){
+        if(t.dataset.cfg === 'max'){
+          var m = +t.value, k = m / c.max;
+          if(k !== 1){ c.max = m; c.pass *= k; c.exempt *= k; g.items.forEach(function(x){ if(x.g != null) x.g *= k; }); if(c.finalG != null) c.finalG *= k; }
+        } else if(t.dataset.cfg === 'finalG') c.finalG = clamp(num(t.value), c.max);
+        else c[t.dataset.cfg] = clamp(num(t.value), t.dataset.cfg === 'finalW' ? 100 : c.max) || 0;
+        return;
+      }
+      var x = g.items.find(function(x){ return String(x.id) === t.closest('[data-item]').dataset.item; });
+      if(!x) return;
+      if(t.dataset.f === 'name') x.name = t.value;
+      else x[t.dataset.f] = clamp(num(t.value), t.dataset.f === 'w' ? 100 : c.max);
+    });
+    if(t.dataset.cfg === 'max'){ renderGrades(); return; }
+    res.card.querySelector('.ax-result').innerHTML = resultHTML(res.g);
+    var avg = compute(res.g).avg;
+    res.card.querySelector('.ax-avg').textContent = avg == null ? '—' : avg.toFixed(2);
+  }
+  $('gradesContainer').addEventListener('input', gradeInput);
+  document.querySelector('.tab-btn[data-target="gradesSection"]').addEventListener('click', renderGrades);
+
+  /* ---------- Exportar .ics ---------- */
+  function icsText(s){ return String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,'); }
+  function icsFold(line){
+    var out = '', len = 0, enc = new TextEncoder();
+    Array.from(line).forEach(function(ch){
+      var n = enc.encode(ch).length;
+      if(len + n > 73){ out += '\r\n '; len = 1; }
+      out += ch; len += n;
+    });
+    return out;
+  }
+  function stamp(d){ return iso(d).replace(/-/g, '') + 'T' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '00'; }
+  function alarm(trigger, text){ return ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(text), 'TRIGGER:' + trigger, 'END:VALARM']; }
+  function downloadICS(filename, events){
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cuaderno GTU//Agenda//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    var now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    events.forEach(function(ev){ lines = lines.concat(['BEGIN:VEVENT', 'UID:' + ev.uid + '@cuaderno-gtu', 'DTSTAMP:' + now], ev.lines, ['END:VEVENT']); });
+    lines.push('END:VCALENDAR');
+    var url = URL.createObjectURL(new Blob([lines.map(icsFold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }));
+    var a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function exportTasks(mode){
+    var today = iso(new Date());
+    var events = getTasks().filter(function(t){ return !t.completed && t.endDate >= today; }).map(function(t){
+      var title = (PRI[t.priority] ? '[' + PRI[t.priority] + '] ' : '') + t.subject + ': ' + t.title;
+      var next = fromIso(t.endDate); next.setDate(next.getDate() + 1);
+      var lines = ['SUMMARY:' + icsText(title), 'DTSTART;VALUE=DATE:' + t.endDate.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + iso(next).replace(/-/g, '')];
+      if(t.subtasks && t.subtasks.length) lines.push('DESCRIPTION:' + icsText(t.subtasks.map(function(s){ return (s.done ? '[x] ' : '[ ] ') + s.text; }).join('\n')));
+      if(mode !== 'same') lines = lines.concat(alarm('-PT15H', title));
+      if(mode !== 'before') lines = lines.concat(alarm('PT8H', title));
+      return { uid: 'task-' + t.id, lines: lines };
+    });
+    if(!events.length){ alert('No hay entregas pendientes con fecha de hoy en adelante.'); return; }
+    downloadICS('Entregas.ics', events);
+  }
+  function minutes(x){ var r = /(\d{1,2})(?::(\d\d))?\s*([ap])?/i.exec(x || ''); if(!r) return null; var h = +r[1]; if(r[3]) h = h % 12 + (r[3].toLowerCase() === 'p' ? 12 : 0); return h > 23 ? null : h * 60 + +(r[2] || 0); }
+  function exportSchedule(until, before){
+    var s = getSchedule(), events = [], skipped = [];
+    if(!until || until < iso(new Date())){ alert('Elige la fecha en que terminan las clases.'); return; }
+    getDays().forEach(function(day){
+      var wd = WEEK.indexOf(plainNorm(day));
+      (s[day] || []).forEach(function(c){
+        if(c.type === 'recess') return;
+        var p = String(c.time || '').split(/-|–| a /), a = minutes(p[0]), b = minutes(p[1]);
+        if(wd < 0 || a == null){ skipped.push(c.name + ' (' + day + ')'); return; }
+        if(b == null) b = a + 60; else if(b <= a) b += 720;
+        var first = new Date(); first.setHours(0, 0, 0, 0); first.setDate(first.getDate() + ((wd - first.getDay() + 7) % 7));
+        if(iso(first) > until) return;
+        var start = new Date(first); start.setMinutes(a); var end = new Date(first); end.setMinutes(b);
+        var lines = ['SUMMARY:' + icsText(c.name), 'DTSTART:' + stamp(start), 'DTEND:' + stamp(end), 'RRULE:FREQ=WEEKLY;UNTIL=' + until.replace(/-/g, '') + 'T235959'];
+        if(c.room) lines.push('LOCATION:' + icsText(c.room));
+        if(c.professor) lines.push('DESCRIPTION:' + icsText('Profesor: ' + c.professor));
+        if(before > 0) lines = lines.concat(alarm('-PT' + before + 'M', c.name));
+        events.push({ uid: 'class-' + c.id, lines: lines });
+      });
+    });
+    if(!events.length){ alert('No hay clases con hora válida para exportar.'); return; }
+    downloadICS('Horario.ics', events);
+    if(skipped.length) alert('No se incluyeron (día u hora no reconocidos): ' + skipped.join(', '));
+  }
+  function openExport(){
+    popup('Enviar a mi calendario',
+      '<label>Avisarme de cada entrega<select id="axRem"><option value="both">El día antes (9:00) y el mismo día (8:00)</option><option value="before">El día antes (9:00)</option><option value="same">El mismo día (8:00)</option></select></label>' +
+      '<button type="button" class="ax-btn primary" id="axTasks">Descargar entregas</button><hr>' +
+      '<label>Las clases terminan el<input type="date" id="axUntil" value="' + shiftDate(iso(new Date()), 'monthly', 5) + '"></label>' +
+      '<label>Avisarme antes de clase<select id="axBefore"><option value="10">10 minutos</option><option value="30">30 minutos</option><option value="0">Sin aviso</option></select></label>' +
+      '<button type="button" class="ax-btn primary" id="axSched">Descargar horario</button>' +
+      '<small><b>iPhone:</b> abre el archivo y elige agregar los eventos.<br><b>Google Calendar:</b> se importa desde calendar.google.com en una computadora (Configuración → Importar y exportar). Google puede ignorar los avisos del archivo: revisa las notificaciones del calendario donde lo importes.<br>Es una copia: si cambias algo aquí, vuelve a exportar.</small>');
+    $('axTasks').onclick = function(){ exportTasks($('axRem').value); };
+    $('axSched').onclick = function(){ exportSchedule($('axUntil').value, +$('axBefore').value); };
+  }
+  document.querySelectorAll('.ax-export').forEach(function(b){ b.addEventListener('click', openExport); });
 
   renderDayCheckboxesAndSelects();
   renderCalendar();
@@ -4934,7 +5459,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     /* Tareas desde el Cuaderno */
     function taskPanel(){
       var name=currentSubjectName, s=subByName(name);
-      var pend=read(TK,[]).filter(function(t){ return !t.completed&&key(t.subject)===key(name); });
+      var pend=read(TK,[]).filter(function(t){ return !t.completed&&(!window.__gtuRelevant||window.__gtuRelevant(t))&&key(t.subject)===key(name); });
       var m=modal('<h3>Tareas de '+escapeHtml(name)+'</h3><input class="modal-input" id="lkT" placeholder="¿Qué tarea es?"><label>Fecha de entrega<input class="modal-input" type="date" id="lkD" value="'+ymd()+'"></label><select class="modal-input" id="lkN">'+options(sheets(s),editingNoteId)+'</select><button type="button" class="btn" id="lkS">Guardar tarea</button>'+
         pend.map(function(t){ return '<div class="lkr"><span>'+escapeHtml(t.title)+'<br><small>'+t.endDate.split('-').reverse().join('/')+'</small></span><button type="button" data-ok="'+t.id+'">✓ Hecha</button></div>'; }).join(''));
       m.querySelector('#lkS').onclick=function(){
@@ -5137,7 +5662,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
   document.getElementById('exportDataBtn').addEventListener('click', function() {
     var data = { subjects: getSubjects(), notes: getNotes(), pin: getStoredPin(), theme: (window.CuadernoTheme ? window.CuadernoTheme.get() : undefined) };
     data.agenda = {};
-    ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18'].forEach(function(k){ var v = localStorage.getItem(k); if(v !== null) data.agenda[k] = v; });
+    ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18','gtu_agenda_extra_v1'].forEach(function(k){ var v = localStorage.getItem(k); if(v !== null) data.agenda[k] = v; });
     var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -5172,7 +5697,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
         }
 
         if (data.agenda) {
-          ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18'].forEach(function(k){
+          ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18','gtu_agenda_extra_v1'].forEach(function(k){
             if (typeof data.agenda[k] === 'string') localStorage.setItem(k, data.agenda[k]);
           });
         }
@@ -7199,7 +7724,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 <script>
 (function(){
   if(!window.firebase || !firebase.firestore) return;
-  var AG = ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18'], DBK = ['subjects','notes','pin','theme'];
+  var AG = ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18','gtu_agenda_extra_v1'], DBK = ['subjects','notes','pin','theme'];
   var SK = 'gtu_sync_v1', user = null, busy = false;
   var box = document.createElement('button'); box.type = 'button'; box.id = 'gtuSync';
   box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12px;white-space:nowrap;z-index:9000;display:none;border:0;border-radius:20px;padding:6px 12px;background:#111;color:#fff;font:600 12px sans-serif;cursor:pointer';
