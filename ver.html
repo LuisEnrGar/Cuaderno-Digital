@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apunte compartido</title>
+<style>
+body{margin:0;padding:12px;background:#e9e9ec;font-family:system-ui,sans-serif;text-align:center}
+img{display:block;width:100%;max-width:640px;margin:0 auto 14px;border-radius:8px}
+button{font:600 1rem system-ui,sans-serif;padding:12px 22px;border:0;border-radius:22px;background:#1e7d46;color:#fff}
+</style>
+</head>
+<body>
+<p id="msg">Cargando apunte…</p>
+<img id="img" alt="Apunte" hidden>
+<button id="pdf" hidden>Descargar PDF</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+var msg=document.getElementById('msg'),img=document.getElementById('img'),b=document.getElementById('pdf');
+function fail(){msg.textContent='No se pudo abrir el apunte. Revisa tu internet o pide un QR nuevo.'}
+try{
+  var id=location.hash.slice(1);if(!/^[a-f0-9]{24}$/.test(id))return fail();
+  firebase.initializeApp({apiKey:"AIzaSyCWql7P4Re7BIoC5syeoDofCzRn9O7CuUY",authDomain:"cuaderno-digitalgtu.firebaseapp.com",projectId:"cuaderno-digitalgtu",storageBucket:"cuaderno-digitalgtu.firebasestorage.app",messagingSenderId:"972781286383",appId:"1:972781286383:web:1e95f13f8f6fce98cc7c1a"});
+  firebase.firestore().collection('compartidas').doc(id).get().then(function(s){
+    var d=s.data();if(!d||String(d.img).indexOf('data:image/jpeg;base64,')!==0)return fail();
+    img.src=d.img;img.alt=d.title;img.hidden=false;msg.hidden=true;document.title=d.title;
+    if(!window.jspdf)return;
+    b.hidden=false;b.onclick=function(){
+      var pdf=new jspdf.jsPDF('p','mm','a4'),W=190,H=277,total=d.h*W/d.w;
+      for(var y=0;y<total;y+=H){if(y)pdf.addPage();pdf.addImage(d.img,'JPEG',10,10-y,W,total);
+        pdf.setFillColor(255,255,255);pdf.rect(0,0,210,10,'F');pdf.rect(0,287,210,10,'F')}
+      pdf.save((String(d.title).replace(/[\\/:*?"<>|]/g,'')||'Apunte')+'.pdf');
+    };
+  }).catch(fail);
+}catch(e){fail()}
+})();
+</script>
+</body>
+</html>
