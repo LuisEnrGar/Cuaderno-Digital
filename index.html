@@ -2104,6 +2104,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
 .gui summary{cursor:pointer;padding:6px 0}
 </style>
 <style>.day-task-item{flex-wrap:wrap}.lkb{margin:6px auto;width:auto}button.lkb[data-link]{background:none;color:inherit;border:1px solid currentColor;border-radius:8px;padding:4px 10px;flex-basis:100%}#lk{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#lk>div{background:#1d2230;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:380px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px}#lk .lkx{align-self:flex-end;background:none;border:0;color:#fff;font-size:1.2rem}.lkr{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #556;padding-top:8px}</style>
+<style>#lk label{display:flex;flex-direction:column;gap:6px;text-align:left}#lk input,#lk select{width:100%;box-sizing:border-box;margin:0;min-height:42px;max-width:none}</style>
 </head>
 <body>
 <div id="gtuLock"><div class="gtuBox">
@@ -3146,7 +3147,11 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       });
     });
 
-    (window.__gtuSubjectNames ? window.__gtuSubjectNames() : []).forEach(function(n){ subjectsSet.add(n); });
+    if(window.__gtuSubjectKey){
+      var uni = new Map();
+      window.__gtuSubjectNames().concat(Array.from(subjectsSet)).forEach(function(n){ var k = window.__gtuSubjectKey(n); if(!uni.has(k)) uni.set(k, n); });
+      subjectsSet = new Set(uni.values());
+    }
 
     var optionsHTML = '<option value="" disabled selected>Selecciona una materia...</option>';
     if(subjectsSet.size === 0){
@@ -4890,18 +4895,28 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
     function ymd(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
     function classes(){ var s=read(SK,{}), out=[]; Object.keys(s).forEach(function(day){ (s[day]||[]).forEach(function(c){ if(c.type!=='recess'&&c.name) out.push({day:day,name:c.name,time:c.time||''}); }); }); return out; }
-    function subByName(n){ return getSubjects().find(function(s){ return norm(s.name)===norm(n); }); }
-    /* Lista única: lo del Horario aparece en el Cuaderno */
+    function key(n){ return norm(n).replace(/[^a-z0-9ñ ]+/g,' ').split(/\s+/).filter(function(w){ return w && !/^(de|del|en|el|la|los|las|e|y)$/.test(w); }).join(' '); }
+    function subByName(n){ return getSubjects().find(function(s){ return key(s.name)===key(n); }); }
+    function ensure(n){ var s=subByName(n); if(!s){ s={id:'c_'+Date.now(), name:n, icon:resolveIcon({name:n})}; var l=getSubjects(); l.push(s); saveSubjects(l); renderSubjects(); } return s; }
+    /* Quita las copias que se crearon solas desde el Horario (ids h_) */
     function unify(){
       if(!memSubjects) return;
-      var subs=getSubjects(), added=0;
-      classes().forEach(function(c){ if(!subByName(c.name)){ subs.push({id:'h_'+Date.now()+'_'+(added++), name:c.name, icon:resolveIcon({name:c.name})}); } });
-      if(added){ saveSubjects(subs); renderSubjects(); }
+      var subs=getSubjects(), notes=getNotes(), moved=false;
+      var keep=subs.filter(function(s){
+        if(String(s.id).indexOf('h_')!==0) return true;
+        var mine=notes[s.id]||[]; if(!mine.length) return false;
+        var o=subs.find(function(x){ return String(x.id).indexOf('h_')!==0 && key(x.name)===key(s.name); });
+        if(!o) return true;
+        notes[o.id]=(notes[o.id]||[]).concat(mine); delete notes[s.id]; moved=true; return false;
+      });
+      if(moved) saveNotes(notes);
+      if(keep.length!==subs.length){ saveSubjects(keep); renderSubjects(); }
     }
+    window.__gtuSubjectKey=key;
     window.__gtuSubjectNames=function(){ return memSubjects ? getSubjects().map(function(s){ return s.name; }) : []; };
     function go(app){ var b=document.querySelector('#appSwitcher [data-app="'+app+'"]'); if(b) b.click(); }
     function openNote(name, noteId){
-      unify(); var s=subByName(name); if(!s) return;
+      unify(); var s=ensure(name);
       var run=function(){ go('cuaderno'); setTimeout(function(){ openSubject(s.id); if(noteId) doStartEditNote(noteId); },600); };
       if(hasUnsavedChanges) guardedLeave(run); else run();
     }
@@ -4919,7 +4934,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     /* Tareas desde el Cuaderno */
     function taskPanel(){
       var name=currentSubjectName, s=subByName(name);
-      var pend=read(TK,[]).filter(function(t){ return !t.completed&&norm(t.subject)===norm(name); });
+      var pend=read(TK,[]).filter(function(t){ return !t.completed&&key(t.subject)===key(name); });
       var m=modal('<h3>Tareas de '+escapeHtml(name)+'</h3><input class="modal-input" id="lkT" placeholder="¿Qué tarea es?"><label>Fecha de entrega<input class="modal-input" type="date" id="lkD" value="'+ymd()+'"></label><select class="modal-input" id="lkN">'+options(sheets(s),editingNoteId)+'</select><button type="button" class="btn" id="lkS">Guardar tarea</button>'+
         pend.map(function(t){ return '<div class="lkr"><span>'+escapeHtml(t.title)+'<br><small>'+t.endDate.split('-').reverse().join('/')+'</small></span><button type="button" data-ok="'+t.id+'">✓ Hecha</button></div>'; }).join(''));
       m.querySelector('#lkS').onclick=function(){
@@ -4957,7 +4972,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       var m=modal('<h3>'+(r.now?'Ahora te toca':'Tu siguiente clase')+'</h3><p><b>'+escapeHtml(r.c.name)+'</b><br>'+escapeHtml(r.c.time)+'</p><button type="button" class="btn" id="lkO">Abrir su cuaderno</button><button type="button" class="btn" id="lkH">Crear hoja de hoy</button>');
       m.querySelector('#lkO').onclick=function(){ close(); openNote(r.c.name); };
       m.querySelector('#lkH').onclick=function(){
-        close(); unify(); var s=subByName(r.c.name); if(!s) return;
+        close(); unify(); var s=ensure(r.c.name);
         var run=function(){ go('cuaderno'); setTimeout(function(){ openSubject(s.id); if(editingNoteId) cancelEditingNote(); if(!noteTitleInput.value) noteTitleInput.value=r.c.name+' - '+ymd().split('-').reverse().join('/'); noteDateInput.value=ymd(); noteTitleInput.focus(); },600); };
         if(hasUnsavedChanges) guardedLeave(run); else run();
       };
