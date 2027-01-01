@@ -3893,6 +3893,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     }
     return { log: log, ok: ok, perF: perF, max: max, f: f, r: r, total: total, level: level, msg: msg };
   }
+  window.__nbPeriodos = openPeriods;
   window.__nbFaltas = function(){ return attSubjects().map(function(n){ var i = attInfo(n); return { name: n, total: i.total, max: i.max }; }); };
   var TYPES = { A: 'Asistí', F: 'Falté', R: 'Retardo', X: 'No hubo clase' };
   var MARKS = { A: '✓', F: '✕', R: 'R', X: '–' };
@@ -4060,7 +4061,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
       var out = { start: $('axS').value, end: $('axE').value, parciales: [] };
       for(var i = 0; i < n; i++) out.parciales.push({ start: $('axS' + i).value, end: $('axE' + i).value });
       if([out].concat(out.parciales).some(function(x){ return x.start && x.end && x.end < x.start; })){ alert('Una fecha de término es anterior a su inicio.'); return; }
-      var d = getExtra(); d.period = out; saveExtra(d); closePopup(); refreshAttendance();
+      var d = getExtra(); d.period = out; saveExtra(d); closePopup(); refreshAttendance(); if(window.__gtuNB) window.__gtuNB.render();
     };
   }
   document.querySelector('.tab-btn[data-target="tasksSection"]').addEventListener('click', function(){ renderCalendar(); });
@@ -5900,14 +5901,23 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     reader.readAsText(file);
   });
 
+  window.__nbParcial = function(date){
+    var l = []; try{ l = JSON.parse(localStorage.getItem('gtu_agenda_extra_v1')).period.parciales || []; }catch(e){}
+    for(var i = 0; i < l.length; i++){ var q = l[i]; if(date && (q.start || q.end) && (!q.start || date >= q.start) && (!q.end || date <= q.end)) return i + 1; }
+    return 0;
+  };
   function renderNotesThumbnails(){
     var notes = getNotes();
     var subNotes = notes[currentSelectedSubject] || [];
 
     if(subNotes.length === 0){ notesGridContainer.innerHTML = '<div class="empty-msg" style="grid-column: 1/-1;">No hay hojas de apunte. ¡Crea la primera abajo!</div>'; return; }
 
-    var html = '';
+    var html = '', last = null, P = window.__nbParcial;
+    var any = subNotes.some(function(n){ return P(n.date); });
+    if(any) subNotes = subNotes.slice().sort(function(a, b){ return (P(a.date) || 99) - (P(b.date) || 99); });
     subNotes.forEach(function(note){
+      var k = P(note.date);
+      if(any && k !== last){ last = k; html += '<div style="grid-column:1/-1;font-weight:700;margin-top:6px;">' + (k ? 'Parcial ' + k : 'Fuera de los parciales') + '</div>'; }
       var formattedDate = note.date ? note.date.split('-').reverse().join('/') : '';
       var firstText = ''; var firstFont = 'font-quicksand';
       if(note.elements && note.elements.length > 0){
@@ -8030,23 +8040,54 @@ function cardsOf(n){var out=[];(n.elements||[]).forEach(function(e){
   for(var i=0;i<L.length;i++){var m=L[i].match(/^(.{2,90}?)(?::\s+|\s[–—=-]\s)(.+)$/);
    if(/\?$/.test(L[i])&&L[i+1]){out.push([L[i],L[i+1]]);i++}else if(m)out.push([m[1],m[2]])}}});return out}
 function study(list){
- var q=list.reduce(function(a,n){return a.concat(cardsOf(n))},[]);
- if(!q.length){alert('No encontré tarjetas. Usa una tabla de dos columnas, líneas como "Término: definición" o una pregunta con su respuesta en el renglón siguiente.');return}
- q.sort(function(){return Math.random()-.5});
- var box=overlay('Repaso'),total=q.length,info=el('p'),card=el('div'),row=el('div','','xr'),back=false;card.id='xcard';box.append(info,card,row);
- function show(){back=false;card.className='';
-  if(!q.length){info.textContent='';card.textContent='¡Listo! Ya te sabes las '+total+' tarjetas.';row.style.display='none';return}
-  info.textContent='Te faltan '+q.length+' de '+total+'. Toca la tarjeta para voltearla.';card.textContent=q[0][0]}
- card.onclick=function(){if(!q.length)return;back=!back;card.style.transform='scaleX(0)';setTimeout(function(){card.textContent=q[0][back?1:0];card.className=back?'back':'';card.style.transform=''},150)};
- btn('🔁 Repasar',function(){q.push(q.shift());show()},row).style.flex=1;
- btn('✅ Ya me la sé',function(){q.shift();show()},row).style.flex=1;show()}
+ var pairs=list.reduce(function(a,n){return a.concat(cardsOf(n))},[]),STOP=/^(para|como|entre|sobre|desde|hasta|donde|cuando|porque|también|tiene|tienen|puede|pueden|están|estos|estas|todos|todas|otros|otras|según|aunque|mientras)$/i;
+ var blanks=[],used={};
+ list.forEach(function(n){(n.elements||[]).forEach(function(e){if(e.type!=='text')return;
+  plain(e.value).split(/\n|[.;]\s+/).forEach(function(line){
+   line=line.replace(/^\s*([•→✓★✦➤–📌💡-]|\d+[.)])\s*/,'').trim();
+   if(line.split(/\s+/).length<4||/\?$/.test(line)||/^.{2,90}?(:\s|\s[–—=-]\s)/.test(line))return;
+   var w=(line.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{4,}/g)||[]).filter(function(x){return!STOP.test(x)}).sort(function(a,b){return b.length-a.length}).slice(0,3);
+   if(!w.length)return;var k=w[Math.floor(Math.random()*w.length)];
+   blanks.push({ask:'Completa: '+line.replace(k,'_____'),answer:k})})})});
+ function mix(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+ function uniq(a){var s={};return a.filter(function(x){var k=norm(x);if(s[k])return false;return s[k]=true})}
+ var defs=uniq(pairs.map(function(p){return p[1]})),terms=uniq(pairs.map(function(p){return p[0]})),words=uniq(blanks.map(function(b){return b.answer}));
+ function others(pool,right){return mix(pool.filter(function(x){return norm(x)!==norm(right)})).slice(0,3)}
+ function choice(ask,right,pool){var o=others(pool,right);return o.length?{ask:ask,answer:right,options:mix(o.concat(right))}:null}
+ var qs=[],turn=Math.floor(Math.random()*3);
+ mix(pairs.slice()).forEach(function(p){var t=turn++%3,q=null;
+  if(t===0)q=choice('¿Cuál corresponde a "'+p[0]+'"?',p[1],defs);
+  if(t===1&&defs.length>1){var ok=Math.random()<.5,d=ok?p[1]:others(defs,p[1])[0];if(d)q={ask:'¿Verdadero o falso?\n'+p[0]+': '+d,answer:ok?'Verdadero':'Falso',options:['Verdadero','Falso']}}
+  if(!q)q=p[0].split(/\s+/).length<=5&&!/\?$/.test(p[0])?{ask:'Escribe el término:\n'+p[1],answer:p[0]}:{ask:p[0],answer:p[1]};
+  qs.push(q)});
+ mix(blanks).forEach(function(b,i){qs.push((i%2&&choice(b.ask,b.answer,words.concat(terms)))||b)});
+ qs=mix(qs).slice(0,10);
+ if(!qs.length){alert('Todavía no hay suficiente texto para hacer preguntas. Escribe en tu apunte algunas oraciones completas (de 4 palabras o más) o renglones como "Término: definición".');return}
+ var box=overlay('Examen de repaso'),info=el('p'),card=el('div'),zone=el('div'),i=0,score=0;card.id='xcard';card.style.cursor='default';box.append(info,card,zone);
+ function show(){zone.textContent='';
+  if(i>=qs.length){var g=Math.round(score/qs.length*100)/10;info.textContent='Resultado';
+   card.textContent=(g>=7?'🎉 ¡Aprobado!':'📚 Todavía no. Repasa y vuelve a intentarlo.')+'\nCalificación: '+g+'\nAciertos: '+score+' de '+qs.length+'\n(Se aprueba con 7)';
+   btn('🔁 Hacer otro examen',function(){study(list)},zone);return}
+  var q=qs[i];info.textContent='Pregunta '+(i+1)+' de '+qs.length;card.textContent=q.ask;
+  function done(good,given){
+   var ctr=zone.querySelectorAll('button,input');Array.prototype.forEach.call(ctr,function(c){c.disabled=true});
+   if(good)score++;var msg=el('p');msg.textContent=good?'✅ Correcto':'❌ La respuesta era: '+q.answer;zone.appendChild(msg);
+   if(!good&&!q.options&&given)btn('Mi respuesta también es correcta',function(){score++;this.disabled=true},zone);
+   btn(i+1<qs.length?'Siguiente':'Ver resultado',function(){i++;show()},zone)}
+  if(q.options)q.options.forEach(function(o){var b=btn('',function(){done(o===q.answer,o)},zone);b.textContent=o;b.style.cssText='display:block;width:100%;margin:8px 0;text-align:left'});
+  else{var inp=el('input');inp.className='form-input';inp.placeholder='Escribe tu respuesta';inp.style.cssText='width:100%;box-sizing:border-box;margin:10px 0';zone.appendChild(inp);
+   var send=function(){var v=inp.value.trim();if(!v)return;done(norm(v).replace(/[^a-z0-9ñ]/g,'')===norm(q.answer).replace(/[^a-z0-9ñ]/g,''),v)};
+   inp.onkeydown=function(e){if(e.key==='Enter'&&!inp.disabled)send()};btn('Responder',send,zone)}
+ }
+ show()}
 
 /* Modo lectura */
 function read(list,title){
  var box=overlay(title,'read'),o=$('xov'),bar=box.querySelector('.xr'),z=1,body=el('div');
  function sep(on){o.classList.toggle('sepia',on);try{localStorage.setItem('gtu_sepia',on?1:'')}catch(e){}}
  btn('📜 Sepia',function(){sep(!o.classList.contains('sepia'))},bar);
- btn('A+',function(){z=z>1.4?1:z+.15;body.style.zoom=z},bar);
+ btn('A−',function(){z=Math.max(.55,z-.15);body.style.zoom=z},bar);
+ btn('A+',function(){z=Math.min(1.6,z+.15);body.style.zoom=z},bar);
  try{sep(!!localStorage.getItem('gtu_sepia'))}catch(e){}
  list.forEach(function(n){body.insertAdjacentHTML('beforeend',N.sheet(n))});
  box.appendChild(body)}
@@ -8056,7 +8097,7 @@ var original=window.openNoteDetail;
 window.openNoteDetail=function(id){original(id);var old=$('nbActs');if(old)old.remove();var f=find(id);if(!f)return;var n=f.n,row=el('div','','xr');row.id='nbActs';
  function save(){N.save(N.notes()).catch(function(){})}
  var star=btn('',function(){n.fav=!n.fav;save();paint();panel()},row);function paint(){star.textContent=n.fav?'★ Fijado':'☆ Fijar'}paint();
- btn('🃏 Tarjetas',function(){study([n])},row);btn('📖 Lectura',function(){read([n],n.title)},row);
+ btn('📝 Examen',function(){study([n])},row);btn('📖 Lectura',function(){read([n],n.title)},row);
  $('noteDetailModal').querySelector('.modal-content').append(row)};
 
 /* Fijados y buscador */
@@ -8073,7 +8114,12 @@ var k=0,w=setInterval(function(){panel();if(++k>5)clearInterval(w)},700);
 /* Botones de la materia */
 var sr=el('div','','xr');$('currentSubjectTitle').after(sr);
 function subjectNotes(){return N.notes()[N.cur()]||[]}
-btn('🃏 Repasar materia',function(){study(subjectNotes())},sr);
+btn('📝 Examen de la materia',function(){
+ var l=subjectNotes();if(!l.length){alert('Aún no hay hojas en esta materia.');return}
+ var box=overlay('¿De qué quieres el examen?'),row=el('div','','xr'),P=window.__nbParcial,found=false;box.appendChild(row);
+ btn('Todos los apuntes ('+l.length+')',function(){study(l)},row);
+ for(var i=1;i<=6;i++)(function(i){var g=l.filter(function(n){return P(n.date)===i});if(!g.length)return;found=true;btn('Parcial '+i+' ('+g.length+')',function(){study(g)},row)})(i);
+ if(!found)box.appendChild(el('p','Para separar por parcial, pon las fechas de inicio y fin en "Mis periodos" (Agenda → Calendario). Cada hoja se acomoda según su fecha.'))},sr);
 btn('📖 Leer materia',function(){var l=subjectNotes();l.length?read(l,'Modo lectura'):alert('Aún no hay hojas en esta materia.')},sr);
 
 /* Plantillas */
@@ -8158,7 +8204,7 @@ function paint(){
   if(!tasks.length)pend.appendChild(el('div','No tienes tareas pendientes.'));
   var today=ymd(new Date());
   tasks.slice(0,8).forEach(function(t){var when=String(t.endDate||'').split('-').reverse().join('/');
-    pend.appendChild(el('div','• '+t.title+(t.subject&&t.subject!=='General'?' ('+t.subject+')':'')+(when?' · '+(t.endDate<today?'atrasada, era el ':'para el ')+when:'')))});
+    var k=window.__nbParcial(t.endDate);pend.appendChild(el('div','• '+(k?'[Parcial '+k+'] ':'')+t.title+(t.subject&&t.subject!=='General'?' ('+t.subject+')':'')+(when?' · '+(t.endDate<today?'atrasada, era el ':'para el ')+when:'')))});
   if(tasks.length>8)pend.appendChild(el('div','Y '+(tasks.length-8)+' más en el calendario.'));
   var con=faltas.filter(function(f){return f.total});
   if(con.length){pend.appendChild(el('b','❌ Faltas por materia'));con.forEach(function(f){pend.appendChild(el('div','• '+f.name+': '+f.total+(f.max!=null?' de '+f.max+' permitidas':'')))})}
@@ -8249,7 +8295,9 @@ function view(code){
     box.append(row,d);
   },function(){alert('El código no es válido o está incompleto.')});
 }
+btn('📅 Mis parciales',function(){window.__nbPeriodos()},bar);
 btn('🗑 Papelera',openTrash,bar);
+var subBar=el('div',null,'xr');$('currentSubjectTitle').after(subBar);btn('📅 Mis parciales',function(){window.__nbPeriodos()},subBar);
 var previous=window.openNoteDetail;
 window.openNoteDetail=function(id){previous(id);var x=all()[id];if($('nbShare'))$('nbShare').remove();if(!x)return;var row=el('div',null,'xr');row.id='nbShare';btn('📤 Compartir',function(){share(x.note)},row);$('noteDetailModal').querySelector('.modal-content').appendChild(row)};
 
