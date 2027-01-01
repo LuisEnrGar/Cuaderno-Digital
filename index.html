@@ -2103,6 +2103,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
 .gui .gr button{background:var(--primary);color:#fff;border-color:var(--primary)}
 .gui summary{cursor:pointer;padding:6px 0}
 </style>
+<style>.day-task-item{flex-wrap:wrap}.lkb{margin:6px auto;width:auto}button.lkb[data-link]{background:none;color:inherit;border:1px solid currentColor;border-radius:8px;padding:4px 10px;flex-basis:100%}#lk{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#lk>div{background:#1d2230;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:380px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:10px}#lk .lkx{align-self:flex-end;background:none;border:0;color:#fff;font-size:1.2rem}.lkr{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #556;padding-top:8px}</style>
 </head>
 <body>
 <div id="gtuLock"><div class="gtuBox">
@@ -3145,6 +3146,8 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       });
     });
 
+    (window.__gtuSubjectNames ? window.__gtuSubjectNames() : []).forEach(function(n){ subjectsSet.add(n); });
+
     var optionsHTML = '<option value="" disabled selected>Selecciona una materia...</option>';
     if(subjectsSet.size === 0){
       optionsHTML += '<option value="General">General (Sin materias en horario)</option>';
@@ -3198,6 +3201,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
       var countLabel = totalForSubject === 1 ? '1 pendiente' : totalForSubject + ' pendientes';
 
       html += '<div class="day-task-item ' + (t.completed ? 'completed' : '') + '">';
+      html += '<button type="button" class="lkb" data-link="' + t.id + '">' + (t.noteId ? '📄 Ver apunte' : '🔗 Enlazar apunte') + '</button>';
       html += '<div class="dt-info">';
       html += '<div class="dt-subject-wrapper">';
       html += '<span class="dt-subject"><i class="fas fa-book"></i> ' + t.subject + '</span>';
@@ -3292,6 +3296,7 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     catch(e){ return defaultSchedule; }
   }
 
+  window.__agRefresh = function(){ renderDayTasks(); renderCalendar(); renderSchedule(); updateTaskSubjectDropdown(); };
   function saveSchedule(schedule){ localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); }
 
   function sortClassesByTime(classesArray){
@@ -4877,6 +4882,94 @@ html.spider #noteContentInput.rich-ed.vacio::before{color:#4b5563;opacity:1}
     });
     subjectsGrid.innerHTML = html;
   }
+
+  /* ===== Agenda ↔ Cuaderno ===== */
+  (function(){
+    var TK='gtu_agenda_tasks_v18', SK='gtu_agenda_schedule_v18';
+    function read(k,d){ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } }
+    function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+    function ymd(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+    function classes(){ var s=read(SK,{}), out=[]; Object.keys(s).forEach(function(day){ (s[day]||[]).forEach(function(c){ if(c.type!=='recess'&&c.name) out.push({day:day,name:c.name,time:c.time||''}); }); }); return out; }
+    function subByName(n){ return getSubjects().find(function(s){ return norm(s.name)===norm(n); }); }
+    /* Lista única: lo del Horario aparece en el Cuaderno */
+    function unify(){
+      if(!memSubjects) return;
+      var subs=getSubjects(), added=0;
+      classes().forEach(function(c){ if(!subByName(c.name)){ subs.push({id:'h_'+Date.now()+'_'+(added++), name:c.name, icon:resolveIcon({name:c.name})}); } });
+      if(added){ saveSubjects(subs); renderSubjects(); }
+    }
+    window.__gtuSubjectNames=function(){ return memSubjects ? getSubjects().map(function(s){ return s.name; }) : []; };
+    function go(app){ var b=document.querySelector('#appSwitcher [data-app="'+app+'"]'); if(b) b.click(); }
+    function openNote(name, noteId){
+      unify(); var s=subByName(name); if(!s) return;
+      var run=function(){ go('cuaderno'); setTimeout(function(){ openSubject(s.id); if(noteId) doStartEditNote(noteId); },600); };
+      if(hasUnsavedChanges) guardedLeave(run); else run();
+    }
+    function modal(html){
+      close(); var m=document.createElement('div'); m.id='lk';
+      m.innerHTML='<div><button type="button" class="lkx">✕</button>'+html+'</div>';
+      m.onclick=function(e){ if(e.target===m||e.target.className==='lkx') close(); };
+      document.body.appendChild(m); return m;
+    }
+    function close(){ var m=document.getElementById('lk'); if(m) m.remove(); }
+    function refresh(){ if(window.__agRefresh) window.__agRefresh(); }
+    function sheets(s){ return (s&&getNotes()[s.id])||[]; }
+    function options(list,sel){ return '<option value="">Sin hoja enlazada</option>'+list.map(function(n){ return '<option value="'+n.id+'"'+(String(n.id)===String(sel)?' selected':'')+'>'+escapeHtml(n.title||'Sin título')+'</option>'; }).join(''); }
+    function findNote(name,id){ return sheets(subByName(name)).find(function(n){ return String(n.id)===String(id); }); }
+    /* Tareas desde el Cuaderno */
+    function taskPanel(){
+      var name=currentSubjectName, s=subByName(name);
+      var pend=read(TK,[]).filter(function(t){ return !t.completed&&norm(t.subject)===norm(name); });
+      var m=modal('<h3>Tareas de '+escapeHtml(name)+'</h3><input class="modal-input" id="lkT" placeholder="¿Qué tarea es?"><label>Fecha de entrega<input class="modal-input" type="date" id="lkD" value="'+ymd()+'"></label><select class="modal-input" id="lkN">'+options(sheets(s),editingNoteId)+'</select><button type="button" class="btn" id="lkS">Guardar tarea</button>'+
+        pend.map(function(t){ return '<div class="lkr"><span>'+escapeHtml(t.title)+'<br><small>'+t.endDate.split('-').reverse().join('/')+'</small></span><button type="button" data-ok="'+t.id+'">✓ Hecha</button></div>'; }).join(''));
+      m.querySelector('#lkS').onclick=function(){
+        var title=m.querySelector('#lkT').value.trim(), end=m.querySelector('#lkD').value;
+        if(!title||!end){ alert('Escribe la tarea y su fecha.'); return; }
+        var tasks=read(TK,[]), nid=m.querySelector('#lkN').value;
+        tasks.push({id:Date.now(),subject:name,title:title,image:'',startDate:end<ymd()?end:ymd(),endDate:end,completed:false,noteId:nid});
+        try{ localStorage.setItem(TK,JSON.stringify(tasks)); }catch(e){ alert('No hay espacio para guardar la tarea.'); return; }
+        refresh(); taskPanel();
+      };
+      m.querySelectorAll('[data-ok]').forEach(function(b){ b.onclick=function(){ var tasks=read(TK,[]); tasks.forEach(function(t){ if(String(t.id)===b.dataset.ok) t.completed=true; }); localStorage.setItem(TK,JSON.stringify(tasks)); refresh(); taskPanel(); }; });
+    }
+    /* Enlace desde una tarea de la Agenda */
+    document.addEventListener('click',function(e){
+      var b=e.target.closest('[data-link]'); if(!b) return;
+      e.stopPropagation();
+      var tasks=read(TK,[]), t=tasks.find(function(x){ return String(x.id)===b.dataset.link; }); if(!t) return;
+      unify();
+      var linked=findNote(t.subject,t.noteId);
+      var m=modal('<h3>'+escapeHtml(t.title)+'</h3>'+(linked?'<button type="button" class="btn" id="lkO">Abrir '+escapeHtml(linked.title||'hoja')+'</button>':'')+'<label>Hoja enlazada<select class="modal-input" id="lkN">'+options(sheets(subByName(t.subject)),t.noteId)+'</select></label>');
+      if(linked) m.querySelector('#lkO').onclick=function(){ close(); openNote(t.subject,t.noteId); };
+      m.querySelector('#lkN').onchange=function(){ t.noteId=this.value; localStorage.setItem(TK,JSON.stringify(tasks)); close(); refresh(); };
+    },true);
+    /* Clase actual */
+    function mins(x){ var r=/(\d{1,2}):(\d\d)\s*([ap])?/i.exec(x||''); if(!r) return null; var h=+r[1]; if(r[3]) h=h%12+(r[3].toLowerCase()==='p'?12:0); return h*60+ +r[2]; }
+    function current(){
+      var d=new Date(), today=norm(['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()]), now=d.getHours()*60+d.getMinutes(), next=null;
+      var list=classes().filter(function(c){ return norm(c.day)===today; }).map(function(c){ var p=c.time.split(/-|–| a /); c.a=mins(p[0]); c.b=mins(p[1]); if(c.b===null&&c.a!==null) c.b=c.a+60; return c; }).filter(function(c){ return c.a!==null; }).sort(function(x,y){ return x.a-y.a; });
+      for(var i=0;i<list.length;i++){ if(now>=list[i].a&&now<list[i].b) return {c:list[i],now:true}; if(!next&&list[i].a>now) next=list[i]; }
+      return next?{c:next,now:false}:null;
+    }
+    function currentPanel(){
+      var r=current();
+      if(!r){ modal('<h3>Clase actual</h3><p>No tienes más clases hoy según tu Horario.</p>'); return; }
+      var m=modal('<h3>'+(r.now?'Ahora te toca':'Tu siguiente clase')+'</h3><p><b>'+escapeHtml(r.c.name)+'</b><br>'+escapeHtml(r.c.time)+'</p><button type="button" class="btn" id="lkO">Abrir su cuaderno</button><button type="button" class="btn" id="lkH">Crear hoja de hoy</button>');
+      m.querySelector('#lkO').onclick=function(){ close(); openNote(r.c.name); };
+      m.querySelector('#lkH').onclick=function(){
+        close(); unify(); var s=subByName(r.c.name); if(!s) return;
+        var run=function(){ go('cuaderno'); setTimeout(function(){ openSubject(s.id); if(editingNoteId) cancelEditingNote(); if(!noteTitleInput.value) noteTitleInput.value=r.c.name+' - '+ymd().split('-').reverse().join('/'); noteDateInput.value=ymd(); noteTitleInput.focus(); },600); };
+        if(hasUnsavedChanges) guardedLeave(run); else run();
+      };
+    }
+    function button(text,fn){ var b=document.createElement('button'); b.type='button'; b.className='btn lkb'; b.innerHTML=text; b.onclick=fn; return b; }
+    var tabs=document.querySelector('.nav-tabs'), grid=document.getElementById('subjectsGrid');
+    if(tabs) tabs.parentNode.insertBefore(button('⏰ Clase actual',currentPanel),tabs);
+    if(grid) grid.parentNode.insertBefore(button('⏰ Clase actual',currentPanel),grid);
+    currentSubjectTitle.insertAdjacentElement('afterend',button('📝 Tareas de esta materia',taskPanel));
+    var tries=0, wait=setInterval(function(){ if(memSubjects||++tries>60){ clearInterval(wait); unify(); refresh(); } },500);
+    document.addEventListener('click',function(e){ if(e.target.closest('#appSwitcher,.tab-btn')) unify(); });
+  })();
 
   window.openSubject = function(id, name){
     name = name || (getSubjects().find(function(s){ return s.id === id; }) || {}).name || '';
@@ -6597,11 +6690,6 @@ function webFx(x, y){
     '<span class="fxw" style="left:' + x + 'px;top:' + y + 'px;--rot:' + rnd(-14, 14).toFixed(0) + 'deg">' + WORDS[Math.floor(Math.random() * WORDS.length)] + '</span>';
   box.appendChild(d); setTimeout(function(){ d.remove(); }, 1300);
 }
-document.addEventListener('pointerdown', function(e){
-  if(!isSpider()) return;
-  thwip();
-  webFx(e.clientX, e.clientY);
-}, true);
 
 /* ---- transición cómic (persianas de colores + explosión) ---- */
 var busy = false;
