@@ -3410,7 +3410,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
 
   window.toggleTaskModal = function(id){
     var tasks = getTasks();
-    tasks = tasks.map(function(t){ if(t.id === id) t.completed = !t.completed; return t; });
+    tasks = tasks.map(function(t){ if(t.id === id){ t.completed = !t.completed; t.doneAt = t.completed ? Date.now() : 0; } return t; });
     saveTasks(tasks);
     renderDayTasks();
     renderCalendar();
@@ -4753,6 +4753,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
   var saveAlertShown = false;
   function saveNotes(notes){
     memNotes = notes;
+    if(window.__nbTrack) window.__nbTrack(notes);
     return saveToDB('notes', notes).then(function(r){ saveAlertShown = false; return r; }, function(err){
       if(!saveAlertShown){ saveAlertShown = true; alert('No se pudo guardar en el dispositivo (poco espacio o navegación privada). Exporta un respaldo para no perder tus apuntes.'); }
       return Promise.reject(err);
@@ -5650,7 +5651,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
         try{ localStorage.setItem(TK,JSON.stringify(tasks)); }catch(e){ alert('No hay espacio para guardar la tarea.'); return; }
         refresh(); taskPanel();
       };
-      m.querySelectorAll('[data-ok]').forEach(function(b){ b.onclick=function(){ var tasks=read(TK,[]); tasks.forEach(function(t){ if(String(t.id)===b.dataset.ok) t.completed=true; }); localStorage.setItem(TK,JSON.stringify(tasks)); refresh(); taskPanel(); }; });
+      m.querySelectorAll('[data-ok]').forEach(function(b){ b.onclick=function(){ var tasks=read(TK,[]); tasks.forEach(function(t){ if(String(t.id)===b.dataset.ok) t.completed=true; t.doneAt=Date.now(); }); localStorage.setItem(TK,JSON.stringify(tasks)); refresh(); taskPanel(); }; });
     }
     /* Enlace desde una tarea de la Agenda */
     document.addEventListener('click',function(e){
@@ -5691,7 +5692,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     document.addEventListener('click',function(e){ if(e.target.closest('#appSwitcher,.tab-btn')) unify(); });
   })();
 
-  window.__gtuNB = { notes:getNotes, subjects:getSubjects, save:saveNotes, sheet:sheetHTML, cur:function(){ return currentSelectedSubject; },
+  window.__gtuNB = { saveSubs:saveSubjects, render:function(){ renderSubjects(); if(currentSelectedSubject) renderNotesThumbnails(); }, notes:getNotes, subjects:getSubjects, save:saveNotes, sheet:sheetHTML, cur:function(){ return currentSelectedSubject; },
     add:function(l){ flushPending(); l.forEach(function(e){ e.font=currentTextFont; if(e.type==='text') e.al=curAl; tempElementsList.push(e); }); markDirty(); updateLivePreview(); } };
 
   window.openSubject = function(id, name){
@@ -5863,7 +5864,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
           promesas.push(saveToDB('subjects', data.subjects));
         }
         if (data.notes) {
-          memNotes = data.notes;
+          memNotes = data.notes; if(window.__nbReset) window.__nbReset();
           promesas.push(saveToDB('notes', data.notes));
         }
         if (data.pin) {
@@ -7904,7 +7905,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 <script>
 (function(){
   if(!window.firebase || !firebase.firestore) return;
-  var AG = ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18','gtu_agenda_extra_v1'], DBK = ['subjects','notes','pin','theme'];
+  var AG = ['gtu_agenda_tasks_v18','gtu_agenda_schedule_v18','gtu_agenda_days_v18','gtu_agenda_extra_v1'], DBK = ['subjects','notes','pin','theme','trash','activity'];
   var SK = 'gtu_sync_v1', user = null, busy = false;
   var box = document.createElement('button'); box.type = 'button'; box.id = 'gtuSync';
   box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12px;white-space:nowrap;z-index:9000;display:none;border:0;border-radius:20px;padding:6px 12px;background:#111;color:#fff;font:600 12px sans-serif;cursor:pointer';
@@ -8104,6 +8105,171 @@ var dic=btn('🎤 Dictar',function(){
  sp.onerror=function(e){if(e.error!=='aborted'&&e.error!=='no-speech')alert('El dictado se detuvo. Revisa el permiso del micrófono y tu conexión.')};
  sp.onend=function(){sp=null;dic.textContent='🎤 Dictar'};sp.start();dic.textContent='⏹ Detener dictado'},er);
 $('backToMenuBtn').addEventListener('click',function(){if(sp)sp.stop()});
+})();
+</script>
+<style>
+#nbHome{margin:8px 0;display:grid;gap:8px}
+#nbStats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+#nbStats div{border:1px solid var(--primary,#888);border-radius:12px;padding:8px 4px;font-size:.72rem}
+#nbStats b{display:block;font-size:1.5rem}
+#nbov{position:fixed;inset:0;z-index:2147483000;background:#11141c;color:#fff;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 30px;font-family:system-ui,sans-serif}
+#nbov>div{max-width:620px;margin:auto}
+#nbov textarea{width:100%;box-sizing:border-box;min-height:80px;margin:8px 0}
+.nbdoc{background:#fff;color:#1c2130;border-radius:12px;padding:16px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nbdoc table{border-collapse:collapse;width:100%}.nbdoc td{border:1px solid #999;padding:5px;vertical-align:top}
+#nbqr{background:#fff;padding:14px;width:max-content;margin:10px auto;border-radius:10px}
+#nbqr:empty{display:none}
+</style>
+<script>
+(function(){
+var N=window.__gtuNB, DB=window.__gtuDB; if(!N||!DB) return;
+var $=function(i){return document.getElementById(i)}, TASKS='gtu_agenda_tasks_v18', DAY=864e5;
+var snap=null, trash=[], days=[];
+function el(tag,text,cls){var e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,p){var b=el('button',text,'xb');b.type='button';b.onclick=fn;p.appendChild(b);return b}
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function plain(h){var d=new DOMParser().parseFromString(String(h||'').replace(/<br\s*\/?>|<\/(div|p)>/gi,'\n'),'text/html');return d.body.textContent.trim()}
+function all(){var o={},n=N.notes(),subs=N.subjects();Object.keys(n).forEach(function(sid){var s=subs.find(function(x){return x.id===sid});(n[sid]||[]).forEach(function(note){o[note.id]={sid:sid,sub:s||null,note:note}})});return o}
+function sig(n){return JSON.stringify([n.title,n.date,n.titleFont,n.elements,n.signatures])}
+function take(){var o=all();Object.keys(o).forEach(function(id){var x=o[id],old=snap&&snap[id];o[id]={sid:x.sid,sub:x.sub||(old&&old.sub),sig:sig(x.note),json:JSON.stringify(x.note)}});snap=o}
+function mark(){var t=ymd(new Date());if(days.indexOf(t)<0){days.push(t);days=days.slice(-400);DB.save('activity',days).catch(function(){})}}
+function saveTrash(){var lim=Date.now()-30*DAY;trash=trash.filter(function(x){return x.at>lim}).slice(0,50);DB.save('trash',trash).catch(function(){})}
+window.__nbReset=function(){snap=null;take();paint()};
+window.__nbTrack=function(){
+  if(!snap)return;
+  var now=all(),changed=false;
+  Object.keys(now).forEach(function(id){var n=now[id].note;if(!snap[id]||snap[id].sig!==sig(n)){n.upd=Date.now();changed=true}});
+  Object.keys(snap).forEach(function(id){if(!now[id]){var o=snap[id];trash.unshift({at:Date.now(),sid:o.sid,sub:o.sub,note:JSON.parse(o.json)});saveTrash()}});
+  if(changed)mark();
+  take();setTimeout(paint,0);
+};
+function streak(){var d=new Date(),c=0;while(days.indexOf(ymd(d))>=0){c++;d.setDate(d.getDate()-1)}return c}
+function doneWeek(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);var t=[];try{t=JSON.parse(localStorage.getItem(TASKS))||[]}catch(e){}return t.filter(function(x){return x.completed&&x.doneAt>=d.getTime()}).length}
+
+var home=el('div'),stats=el('div'),recent=el('div',null,'xr'),bar=el('div',null,'xr');home.id='nbHome';stats.id='nbStats';
+home.append(stats,recent,bar);$('subjectsGrid').before(home);
+function paint(){
+  var o=all(),list=Object.keys(o).map(function(k){return o[k]});
+  stats.textContent='';
+  [[doneWeek(),'tareas completadas esta semana'],[list.length,'hojas escritas'],[streak(),'días seguidos usando tu cuaderno']].forEach(function(p){var d=el('div',p[1]);d.prepend(el('b',p[0]));stats.appendChild(d)});
+  recent.textContent='';recent.appendChild(el('b','🕘 Recientes'));
+  list.sort(function(a,b){return (b.note.upd||b.note.id)-(a.note.upd||a.note.id)}).slice(0,5).forEach(function(x){
+    btn((x.note.title||'Sin título')+(x.sub?' ('+x.sub.name+')':''),function(){openSubject(x.sid);openNoteDetail(x.note.id)},recent)});
+  if(!list.length)recent.appendChild(el('span','Aún no hay hojas.'));
+}
+function close(){var o=$('nbov');if(o)o.remove()}
+function overlay(title){close();var o=el('div'),box=el('div'),head=el('div',null,'xr');o.id='nbov';var h=el('b',title);h.style.flex=1;head.appendChild(h);btn('✕ Cerrar',close,head);box.appendChild(head);o.appendChild(box);document.body.appendChild(o);return box}
+
+function openTrash(){
+  saveTrash();var box=overlay('🗑 Papelera');box.appendChild(el('p','Las hojas borradas se guardan 30 días (máximo 50).'));
+  if(!trash.length)box.appendChild(el('p','La papelera está vacía.'));
+  trash.forEach(function(x){
+    var row=el('div',null,'xr'),name=el('span',(x.note.title||'Sin título')+' · '+(x.sub?x.sub.name:'materia borrada')+' · '+new Date(x.at).toLocaleDateString('es-MX'));name.style.flex=1;row.appendChild(name);
+    btn('↩ Restaurar',function(){
+      var subs=N.subjects(),sid=x.sid;
+      if(!subs.some(function(s){return s.id===sid})){subs.push(x.sub||{id:sid,name:'Recuperadas',icon:'fa-book'});N.saveSubs(subs)}
+      var notes=N.notes();(notes[sid]=notes[sid]||[]).push(x.note);
+      N.save(notes).then(function(){trash=trash.filter(function(y){return y!==x});saveTrash();N.render();openTrash()},function(){});
+    },row);
+    btn('Eliminar',function(){if(row.dataset.sure){trash=trash.filter(function(y){return y!==x});saveTrash();openTrash()}else{row.dataset.sure=1;this.textContent='¿Seguro? Toca otra vez'}},row);
+    box.appendChild(row)});
+}
+
+/* Compartir: solo texto y tablas, viaja dentro del enlace */
+function words(v,out){if(Array.isArray(v))v.forEach(function(x){words(x,out)});else if(v&&typeof v==='object')['t','s','txt','text','k','shapes'].forEach(function(k){if(typeof v[k]==='string'){if(k!=='k'&&v[k].length)out.push(plain(v[k]))}else if(v[k])words(v[k],out)});return out}
+function pack(n,sub){var b=[];(n.elements||[]).forEach(function(e){
+  if(e.type==='text')b.push(plain(e.value));
+  else if(e.type==='table')b.push(e.rows.map(function(r){return r.map(plain)}));
+  else if(e.type!=='image'){var w=words(e,[]).join('\n');if(w)b.push(w)}});
+  return {t:plain(n.title),d:n.date,m:sub,b:b}}
+function b64(u){var s='';u.forEach(function(c){s+=String.fromCharCode(c)});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64(s){var r=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,function(c){return c.charCodeAt(0)})}
+function pipe(u,T){return new Response(new Blob([u]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer().then(function(a){return new Uint8Array(a)})}
+function encode(o){var u=new TextEncoder().encode(JSON.stringify(o));return window.CompressionStream?pipe(u,CompressionStream).then(function(z){return '1'+b64(z)}):Promise.resolve('0'+b64(u))}
+function decode(c){return Promise.resolve().then(function(){c=c.trim().split('#hoja=').pop();var u=unb64(c.slice(1));return c[0]==='1'?pipe(u,DecompressionStream):u}).then(function(u){var o=JSON.parse(new TextDecoder().decode(u));if(!Array.isArray(o.b))throw 0;return o})}
+function doc(o){var d=el('div',null,'nbdoc');d.appendChild(el('h2',o.t||'Sin título'));d.appendChild(el('small',[o.m,o.d].filter(Boolean).join(' · ')));
+  o.b.forEach(function(x){if(Array.isArray(x)){var t=el('table');x.forEach(function(r){var tr=t.insertRow();[].concat(r).forEach(function(c){tr.insertCell().textContent=c})});d.appendChild(t)}else d.appendChild(el('p',x))});return d}
+function printDoc(d){var r=$('printRoot');r.innerHTML=d.outerHTML;window.addEventListener('afterprint',function f(){r.innerHTML='';window.removeEventListener('afterprint',f)});window.print()}
+function copy(text,b){var ta=b.parentNode.parentNode.querySelector('textarea');ta.value=text;ta.hidden=false;ta.select();(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){b.textContent='✓ Copiado'},function(){b.textContent='Copia el texto de abajo'})}
+function share(n,sub){
+  var o=pack(n,sub);
+  encode(o).then(function(code){
+    var box=overlay('Compartir hoja'),row=el('div',null,'xr'),ta=el('textarea'),qr=el('div'),d=doc(o),web=/^https?:/.test(location.protocol),link=location.href.split('#')[0]+'#hoja='+code;
+    ta.hidden=true;ta.readOnly=true;qr.id='nbqr';
+    box.appendChild(el('p','Se comparten el texto y las tablas. Las imágenes, dibujos y firmas no se incluyen.'));
+    if(web){
+      btn('🔗 Copiar enlace',function(){copy(link,this)},row);
+      btn('▦ QR con PDF',function(){qrPdf(n,this,qr,ta)},row);
+    }
+    btn('📋 Copiar código',function(){copy(code,this)},row);
+    btn('🖨 Imprimir resumen',function(){printDoc(d)},row);
+    box.append(row,qr,ta,d);
+  });
+}
+/* QR con PDF: la hoja se guarda como imagen en Firestore y el QR abre esa copia */
+var LIB='https://cdnjs.cloudflare.com/ajax/libs/';
+function lib(ok,url){return ok()?Promise.resolve():new Promise(function(res,rej){var s=el('script');s.src=LIB+url;s.onload=res;s.onerror=function(){s.remove();rej(new Error('Sin internet'))};document.head.appendChild(s)})}
+function snapshot(n){
+  var h=el('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:600px';h.innerHTML=N.sheet(n);document.body.appendChild(h);
+  function shot(scale,q){return html2canvas(h,{scale:scale,backgroundColor:'#ffffff'}).then(function(c){var img=c.toDataURL('image/jpeg',q);
+    if(img.length<9e5)return{img:img,w:c.width,h:c.height};if(scale<.7)throw new Error('La hoja es demasiado larga');return shot(scale*.75,q*.9)})}
+  return lib(function(){return window.html2canvas},'html2canvas/1.4.1/html2canvas.min.js').then(function(){return document.fonts&&document.fonts.ready}).then(function(){return shot(2,.85)}).finally(function(){h.remove()});
+}
+function qrPdf(n,b,qr,ta){
+  b.disabled=true;b.textContent='Creando PDF…';
+  var id=Array.from(crypto.getRandomValues(new Uint8Array(12)),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+  var link=location.href.split('#')[0]+'#pdf='+id;
+  Promise.all([snapshot(n),lib(function(){return window.QRCode},'qrcodejs/1.0.0/qrcode.min.js')]).then(function(v){
+    var d=v[0];d.title=plain(n.title)||'Apunte';d.at=Date.now();
+    return firebase.firestore().collection('compartidas').doc(id).set(d);
+  }).then(function(){
+    qr.textContent='';new QRCode(qr,{text:link,width:240,height:240});ta.value=link;ta.hidden=false;b.textContent='✓ QR listo: que lo escaneen';
+  }).catch(function(e){b.disabled=false;b.textContent='▦ Reintentar QR';
+    alert(e&&e.code==='permission-denied'?'Falta agregar la regla "compartidas" en Firestore.':'No se pudo crear el QR: '+(e&&e.message||e))});
+}
+function viewPdf(id){
+  var box=overlay('Apunte compartido'),msg=el('p','Cargando…');box.appendChild(msg);
+  firebase.firestore().collection('compartidas').doc(id).get().then(function(s){
+    var d=s.data();if(!d||String(d.img).indexOf('data:image/jpeg;base64,')!==0)throw new Error('No existe');
+    var row=el('div',null,'xr'),img=el('img');img.src=d.img;img.style.width='100%';msg.textContent=d.title;
+    btn('⬇ Descargar PDF',function(){var b=this;
+      lib(function(){return window.jspdf},'jspdf/2.5.1/jspdf.umd.min.js').then(function(){
+        var pdf=new jspdf.jsPDF('p','mm','a4'),W=190,H=277,total=d.h*W/d.w;
+        for(var y=0;y<total;y+=H){if(y)pdf.addPage();pdf.addImage(d.img,'JPEG',10,10-y,W,total);
+          pdf.setFillColor(255,255,255);pdf.rect(0,0,210,10,'F');pdf.rect(0,287,210,10,'F')}
+        pdf.save((String(d.title).replace(/[\\/:*?"<>|]/g,'')||'Apunte')+'.pdf');
+      }).catch(function(){b.textContent='Sin internet: intenta otra vez'})},row);
+    box.append(row,img);
+  }).catch(function(){msg.textContent='No se pudo abrir el apunte. Revisa tu internet o pide un QR nuevo.'});
+}
+function view(code){
+  decode(code).then(function(o){
+    var box=overlay('Hoja compartida'),row=el('div',null,'xr'),d=doc(o),lock=$('gtuLock');
+    btn('🖨 Imprimir',function(){printDoc(d)},row);
+    if(!lock||lock.style.display==='none')btn('💾 Guardar en mi cuaderno',function(){
+      var b=this,subs=N.subjects(),s=subs.find(function(x){return x.name==='Compartidas'});
+      if(!s){s={id:'c_'+Date.now(),name:'Compartidas',icon:'fa-share-nodes'};subs.push(s);N.saveSubs(subs)}
+      var esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+      var els=o.b.map(function(x){if(!Array.isArray(x))return{type:'text',value:String(x)};var r=x.map(function(q){return [].concat(q).map(esc)});return{type:'table',rows:r,bgs:r.map(function(q){return q.map(function(){return''})})}});
+      var notes=N.notes();(notes[s.id]=notes[s.id]||[]).push({id:Date.now(),title:String(o.t||'Sin título'),date:/^\d{4}-\d\d-\d\d$/.test(o.d)?o.d:ymd(new Date()),titleFont:'font-quicksand',elements:els,signatures:[],signature:''});
+      b.disabled=true;N.save(notes).then(function(){b.textContent='✓ Guardada en "Compartidas"';N.render()},function(){})},row);
+    box.append(row,d);
+  },function(){alert('El código no es válido o está incompleto.')});
+}
+btn('🗑 Papelera',openTrash,bar);
+btn('📥 Abrir código compartido',function(){var box=overlay('Abrir hoja compartida'),ta=el('textarea'),row=el('div',null,'xr');ta.placeholder='Pega aquí el código o enlace';box.append(ta,row);btn('Abrir',function(){view(ta.value)},row)},bar);
+
+var previous=window.openNoteDetail;
+window.openNoteDetail=function(id){previous(id);var x=all()[id];if($('nbShare'))$('nbShare').remove();if(!x)return;var row=el('div',null,'xr');row.id='nbShare';btn('📤 Compartir',function(){share(x.note,x.sub?x.sub.name:'')},row);$('noteDetailModal').querySelector('.modal-content').appendChild(row)};
+
+function fromHash(){var m=location.hash.match(/^#pdf=([a-f0-9]{24})$/);if(m)viewPdf(m[1]);else if(location.hash.indexOf('#hoja=')===0)view(location.hash)}
+window.addEventListener('hashchange',fromHash);
+var wait=setInterval(function(){
+  var l=$('bootLoader');if(l&&l.style.display!=='none')return;clearInterval(wait);
+  Promise.all([DB.get('trash'),DB.get('activity')]).then(function(v){trash=v[0]||[];days=v[1]||[]},function(){}).then(function(){take();mark();paint();fromHash()});
+},300);
+new MutationObserver(paint).observe($('menuView'),{attributes:true});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&snap){mark();paint()}});
 })();
 </script>
 </body>
