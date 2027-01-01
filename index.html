@@ -8272,6 +8272,7 @@ function share(n){
   var box=overlay('Compartir hoja'),row=el('div',null,'xr'),qr=el('div'),sheet=el('div');qr.id='nbqr';sheet.innerHTML=N.sheet(n);
   if(/^https?:/.test(location.protocol))btn('▦ Crear código QR',function(){qrPdf(n,this,qr)},row);
   else row.appendChild(el('p','Abre tu cuaderno desde su página publicada para crear el QR.'));
+  btn('👥 Enviar a un usuario',function(){sendForm(n,row,this)},row);
   box.append(row,qr,sheet);
 }
 /* QR con PDF: la hoja se guarda como imagen en Firestore y el QR abre esa copia */
@@ -8311,6 +8312,57 @@ function view(code){
 }
 btn('📅 Mis parciales',function(){window.__nbPeriodos()},bar);
 btn('🗑 Papelera',openTrash,bar);
+/* Enviar hojas entre usuarios */
+function me(){var u=window.firebase&&firebase.auth().currentUser;return u&&u.email?u.email.toLowerCase():null}
+function envios(){return firebase.firestore().collection('envios')}
+function why(e){return e&&e.code==='permission-denied'?'Falta agregar la regla "envios" en Firestore.':'No se pudo completar. Revisa tu internet.'}
+function sendForm(n,row,b){
+  b.disabled=true;
+  var f=el('div',null,'xr'),inp=el('input',null,'form-input'),msg=el('div');inp.type='email';inp.placeholder='Correo de tu compañero';inp.style.flex=1;f.appendChild(inp);
+  btn('Enviar',function(){
+    var to=inp.value.trim().toLowerCase(),send=this,all_=all()[n.id],data=JSON.stringify(n);
+    if(!me()){msg.textContent='Inicia sesión para enviar.';return}
+    if(!/^\S+@\S+\.\S+$/.test(to)){msg.textContent='Escribe un correo válido.';return}
+    if(new Blob([data]).size>9e5){msg.textContent='La hoja pesa demasiado para enviarla. Quita alguna imagen.';return}
+    send.disabled=true;msg.textContent='Enviando…';
+    envios().add({de:me(),para:to,titulo:plain(n.title)||'Sin título',materia:all_&&all_.sub?all_.sub.name:'Recibidos',hoja:data,at:Date.now()})
+      .then(function(){msg.textContent='✓ Enviada a '+to},function(e){send.disabled=false;msg.textContent=why(e)});
+  },f);
+  row.after(f,msg);inp.focus();
+}
+/* Lo recibido es de otra persona: se quitan comillas y etiquetas antes de guardarlo */
+function clean(v){
+  if(typeof v==='string')return v.replace(/"/g,'”').replace(/<(?!\/?[biu]>)/g,'＜');
+  if(Array.isArray(v))return v.map(clean);
+  if(v&&typeof v==='object'){var o={};Object.keys(v).forEach(function(k){o[k]=clean(v[k])});return o}
+  return v;
+}
+var inboxBtn=btn('📬 Recibidos',openInbox,bar);
+function countInbox(){if(!me()){inboxBtn.textContent='📬 Recibidos';return}
+  envios().where('para','==',me()).get().then(function(q){inboxBtn.textContent='📬 Recibidos'+(q.size?' ('+q.size+')':'')},function(){})}
+function openInbox(){
+  var box=overlay('📬 Apuntes recibidos'),msg=el('p','Cargando…');box.appendChild(msg);
+  if(!me()){msg.textContent='Inicia sesión para ver lo que te enviaron.';return}
+  envios().where('para','==',me()).get().then(function(q){
+    msg.textContent=q.size?'':'No tienes apuntes pendientes.';
+    q.forEach(function(doc){
+      var d=doc.data(),row=el('div',null,'xr'),name=el('span',d.titulo+' · '+d.materia+' · de '+d.de);name.style.flex=1;row.appendChild(name);
+      function remove(){return doc.ref.delete().then(function(){row.remove();countInbox()})}
+      btn('💾 Guardar',function(){
+        var b=this,note,subs=N.subjects();
+        try{note=clean(JSON.parse(d.hoja));note.elements=(note.elements||[]).filter(function(e){return e&&(e.type!=='image'||/^data:image\//.test(e.value))})}catch(e){b.textContent='Hoja dañada';return}
+        note.id=Date.now();note.fav=false;
+        var name=String(clean(d.materia)),sub=subs.find(function(x){return x.name===name});
+        if(!sub){sub={id:'c_'+Date.now(),name:name,icon:'fa-book'};subs.push(sub);N.saveSubs(subs)}
+        var notes=N.notes();(notes[sub.id]=notes[sub.id]||[]).push(note);b.disabled=true;
+        N.save(notes).then(function(){N.render();return remove()}).catch(function(e){b.disabled=false;b.textContent=why(e)});
+      },row);
+      btn('Descartar',function(){var b=this;remove().catch(function(e){b.textContent=why(e)})},row);
+      box.appendChild(row);
+    });
+  },function(e){msg.textContent=why(e)});
+}
+if(window.firebase&&firebase.apps.length)firebase.auth().onAuthStateChanged(countInbox);
 var subBar=el('div',null,'xr');$('currentSubjectTitle').after(subBar);btn('📅 Mis parciales',function(){window.__nbPeriodos()},subBar);
 var previous=window.openNoteDetail;
 window.openNoteDetail=function(id){previous(id);var x=all()[id];if($('nbShare'))$('nbShare').remove();if(!x)return;var row=el('div',null,'xr');row.id='nbShare';btn('📤 Compartir',function(){share(x.note)},row);$('noteDetailModal').querySelector('.modal-content').appendChild(row)};
