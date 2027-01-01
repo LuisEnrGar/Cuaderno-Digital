@@ -2189,6 +2189,8 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
 .ax-marks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .ax-btn.ax-mark.X.on{background:#555d70}
 #axPop input[type=date]{width:100%;box-sizing:border-box;min-height:40px;min-width:0;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#0d111c;color:#fff;font-size:16px;color-scheme:dark}
+#appAgenda .ax-subj{display:flex;flex-direction:column;gap:6px;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px}
+#appAgenda .ax-subj h4{margin:0;font-size:1rem;color:#fff}
 </style>
 </head>
 <body>
@@ -3864,15 +3866,16 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
      (a partir de tu primera asistencia y dentro de tu periodo de clases) */
   function records(name, data){
     var a = data.att[subKey(name)] || {}, log = (a.log || []).slice(), period = data.period || {};
-    if(!log.length) return log;
+    function real(x){ return x.type !== 'N'; }
+    if(!log.filter(real).length) return [];
     var have = {}; log.forEach(function(x){ have[x.date] = true; });
-    var from = log.map(function(x){ return x.date; }).sort()[0];
+    var from = log.filter(real).map(function(x){ return x.date; }).sort()[0];
     if(period.start && period.start > from) from = period.start;
     var days = classWeekdays(name), today = iso(new Date()), d = from;
     for(var n = 0; n < 400 && d < today && (!period.end || d <= period.end); n++, d = shiftDate(d, 'daily', 1)){
       if(!have[d] && days.indexOf(fromIso(d).getDay()) > -1) log.push({ date: d, type: 'F', auto: true });
     }
-    return log;
+    return log.filter(real);
   }
   function attInfo(name, data){
     data = data || getExtra();
@@ -3896,6 +3899,8 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     var data = getExtra(), key = subKey(name), a = data.att[key] = data.att[key] || {};
     a.name = name;
     a.log = (a.log || []).filter(function(x){ return x.date !== date; });
+    /* al quitar un día ya pasado se guarda en blanco, si no volvería a salir como falta */
+    if(!type && date < iso(new Date())) type = 'N';
     if(type) a.log.push({ id: Date.now(), date: date, type: type });
     saveExtra(data); refreshAttendance();
   }
@@ -3986,26 +3991,30 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     });
     renderCalInfo(data);
   }
+  /* Un cuadro por materia: cada una con su resumen y sus propios límites */
+  function subjectBox(name, data){
+    var i = attInfo(name, data), period = data.period || {};
+    var html = '<div class="ax-subj" data-name="' + esc(name) + '"><h4>' + esc(name) + '</h4>' +
+      (i.msg ? '<div class="ax-alert ' + i.level + '">' + i.msg + '</div>' : '') + '<b>' + attSummary(i) + '</b>';
+    (period.parciales || []).forEach(function(p, n){
+      if(!p.start || !p.end) return;
+      var inside = i.log.filter(function(x){ return x.date >= p.start && x.date <= p.end; });
+      function c(t){ return inside.filter(function(x){ return x.type === t; }).length; }
+      html += '<div>Parcial ' + (n + 1) + ' → Asistencias ' + c('A') + ' · Faltas ' + c('F') + (c('R') ? ' · Retardos ' + c('R') : '') + '</div>';
+    });
+    return html + '<div class="ax-two"><label>Faltas permitidas<input type="number" min="0" data-lim="max" placeholder="Sin límite" value="' + (i.max == null ? '' : i.max) + '"></label><label>Retardos que hacen 1 falta<input type="number" min="0" data-lim="perF" value="' + i.perF + '"></label></div></div>';
+  }
   function renderCalInfo(data){
     if(!calView){ calInfo.innerHTML = ''; return; }
-    var html = '<small>✓ asististe · ✕ faltaste · R retardo · – no hubo clase. Toca un día para corregirlo.</small>';
-    if(calView !== '*'){
-      var i = attInfo(calView, data), period = data.period || {};
-      html += (i.msg ? '<div class="ax-alert ' + i.level + '">' + i.msg + '</div>' : '') + '<b>' + attSummary(i) + '</b>';
-      (period.parciales || []).forEach(function(p, n){
-        if(!p.start || !p.end) return;
-        var inside = i.log.filter(function(x){ return x.date >= p.start && x.date <= p.end; });
-        function c(t){ return inside.filter(function(x){ return x.type === t; }).length; }
-        html += '<div>Parcial ' + (n + 1) + ' → Asistencias ' + c('A') + ' · Faltas ' + c('F') + (c('R') ? ' · Retardos ' + c('R') : '') + '</div>';
-      });
-      html += '<div class="ax-two"><label>Faltas permitidas<input type="number" min="0" data-lim="max" placeholder="Sin límite" value="' + (i.max == null ? '' : i.max) + '"></label><label>Retardos que hacen 1 falta<input type="number" min="0" data-lim="perF" value="' + i.perF + '"></label></div>';
-    }
-    calInfo.innerHTML = html;
+    var names = calView === '*' ? attSubjects() : [calView];
+    calInfo.innerHTML = '<small>✓ asististe · ✕ faltaste · R retardo · – no hubo clase. Toca un día para corregirlo.</small>' +
+      names.map(function(n){ return subjectBox(n, data); }).join('');
   }
   calInfo.addEventListener('change', function(e){
     var prop = e.target.dataset.lim; if(!prop) return;
-    var data = getExtra(), key = subKey(calView), a = data.att[key] = data.att[key] || {}, v = num(e.target.value);
-    a.name = calView; a.log = a.log || [];
+    var name = e.target.closest('[data-name]').dataset.name;
+    var data = getExtra(), key = subKey(name), a = data.att[key] = data.att[key] || {}, v = num(e.target.value);
+    a.name = name; a.log = a.log || [];
     if(v == null || v < 0) delete a[prop]; else a[prop] = Math.floor(v);
     saveExtra(data); renderCalInfo(data); renderAttPanel();
   });
@@ -4028,8 +4037,11 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
         var on = found && found.type === t;
         return '<button type="button" class="ax-btn ax-mark ' + t + (on ? ' on' : '') + '" data-i="' + i + '" data-t="' + t + '" aria-pressed="' + !!on + '">' + (on ? '✓ ' : '') + TYPES[t] + '</button>';
       }).join('') + '</div>';
-    }).join('') || '<small>No tienes clases ese día.</small>');
-    m.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ markAttendance(names[+b.dataset.i], date, b.dataset.t); openAttDay(date); }; });
+    }).join('') + (names.length ? '<small>Toca la opción marcada para quitarla.</small>' : '<small>No tienes clases ese día.</small>'));
+    m.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){
+      var on = b.getAttribute('aria-pressed') === 'true';   // tocar la marcada la quita
+      markAttendance(names[+b.dataset.i], date, on ? null : b.dataset.t); openAttDay(date);
+    }; });
   }
 
   /* ---------- Periodos escolares ---------- */
