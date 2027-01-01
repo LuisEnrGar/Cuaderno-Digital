@@ -2145,6 +2145,50 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
 #axPop>div>*{flex-shrink:0}#axPop small{color:#aab4c8;line-height:1.5}#axPop hr{width:100%;border:0;border-top:1px solid rgba(255,255,255,.15)}
 #axPop .ax-head,#axPop .ax-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #axPop .ax-x,#axPop .ax-row button{background:none;border:0;color:#fff;cursor:pointer;min-height:32px}#axPop .ax-row button{color:#ff8a80}
+#axAtt:empty{display:none}
+#axAtt{display:flex;flex-direction:column;gap:8px;background:#1d2230;color:#fff;border-radius:12px;padding:12px;margin:8px 0;text-align:left}
+#axAtt small{color:#aab4c8}#axAtt .ax-btn{width:100%}
+.ax-btn.ax-mark.A.on{background:#1e6b40}.ax-btn.ax-mark.R.on{background:#8a4b00}.ax-btn.ax-mark.F.on{background:#a32020}.ax-btn.ax-mark.on{border:2px solid #fff}
+#appAgenda .ax-cat{display:flex;flex-direction:column;gap:6px;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px}
+#appAgenda .ax-cat .ax-two{align-items:flex-end}#appAgenda .ax-cat .ax-two>b{flex:2;align-self:center}
+#appAgenda .ax-cat .ax-grid{grid-template-columns:minmax(0,1fr) 76px 30px}
+#appAgenda .ax-card.ax-body{padding:12px}
+#appAgenda .ax-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#appAgenda .ax-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#appAgenda .ax-warnw:empty{display:none}
+.ax-table{width:100%;border-collapse:collapse;font-size:.75rem}
+.ax-table th,.ax-table td{border:1px solid #8a93a8;padding:5px 3px;text-align:center}
+.ax-table td:first-child,.ax-table th:first-child{text-align:left;overflow-wrap:anywhere}
+.ax-table td small{display:block;font-size:.65rem;opacity:.75}
+#axPrint{display:none}
+@media print{
+  html.ax-printing,html.ax-printing body{background:#fff!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important}
+  html.ax-printing body>*:not(#axPrint),html.ax-printing body::before,html.ax-printing body::after{display:none!important}
+  html.ax-printing body>#axPrint{display:block!important;visibility:visible!important;position:static!important;color:#000!important;background:#fff!important;font-family:Arial,sans-serif!important;padding:10mm}
+  html.ax-printing #axPrint *{visibility:visible!important;color:#000!important;text-shadow:none!important}
+  html.ax-printing #axPrint .ax-table{font-size:11pt}
+}
+#axAtt .ax-take{min-height:54px;background:#1e6b40;font-size:1.05rem}
+#axAtt .ax-link{background:none;border:0;color:#aab4c8;text-decoration:underline;cursor:pointer;align-self:flex-end}
+#axCalBar{display:flex;gap:8px;flex-wrap:wrap}
+#axCalBar select{flex:1;min-width:150px;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:#161c2b;color:#fff;font-size:16px;padding:0 8px}
+#appAgenda #axCalBar .ax-btn{width:auto;padding:0 12px}
+#axCalInfo:empty{display:none}
+#appAgenda #axCalInfo{display:flex;flex-direction:column;gap:8px;background:#161c2b;color:#fff;border-radius:12px;padding:12px;font-size:.85rem}
+#axCalInfo small{color:#aab4c8}
+#axCalInfo label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:.75rem;color:#aab4c8}
+#axCalInfo input{width:100%;box-sizing:border-box;min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#0d111c;color:#fff;font-size:16px;padding:6px 8px}
+#appAgenda .ax-attview .calendar-tasks-preview{display:none}
+html #appAgenda .ax-attview .calendar-day.ax-A{background:#1e6b40!important}
+html #appAgenda .ax-attview .calendar-day.ax-F{background:#a32020!important}
+html #appAgenda .ax-attview .calendar-day.ax-R{background:#8a4b00!important}
+html #appAgenda .ax-attview .calendar-day.ax-X{background:#555d70!important}
+html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
+#appAgenda .ax-mk{font-size:.75rem;font-weight:800;text-align:center}
+#appAgenda .ax-per{font-size:.55rem;font-weight:800;text-align:center;background:#fff;color:#000!important;border-radius:4px;margin-top:2px;white-space:nowrap;overflow:hidden}
+.ax-marks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ax-btn.ax-mark.X.on{background:#555d70}
+#axPop input[type=date]{width:100%;box-sizing:border-box;min-height:40px;min-width:0;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:#0d111c;color:#fff;font-size:16px;color-scheme:dark}
 </style>
 </head>
 <body>
@@ -3194,6 +3238,7 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
 
       calendarGrid.appendChild(cell);
     }
+    decorateCalendar();
   }
 
   prevMonthBtn.addEventListener('click', function(){ currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
@@ -3470,7 +3515,6 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
           if(c.professor && !isRecess) html += '<span class="class-professor"><i class="fas fa-chalkboard-user"></i> ' + c.professor + '</span>';
           html += '<span class="class-time"><i class="fas fa-clock"></i> ' + (c.time || 'Libre') + '</span>';
           if(c.room) html += '<span class="class-room"><i class="fas fa-map-marker-alt"></i> ' + c.room + '</span>';
-          if(!isRecess) html += attButtonHTML(day, c);
           html += '</div>';
         });
       }
@@ -3808,10 +3852,34 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
   }
 
   /* ---------- Asistencias ---------- */
+  function classWeekdays(name){
+    var key = subKey(name), s = getSchedule(), out = [];
+    getDays().forEach(function(day){
+      var wd = WEEK.indexOf(plainNorm(day));
+      if(wd > -1 && (s[day] || []).some(function(c){ return c.type !== 'recess' && subKey(c.name) === key; })) out.push(wd);
+    });
+    return out;
+  }
+  /* Lo que tú marcaste, más "falta" en cada día de clase ya pasado que quedó sin marcar
+     (a partir de tu primera asistencia y dentro de tu periodo de clases) */
+  function records(name, data){
+    var a = data.att[subKey(name)] || {}, log = (a.log || []).slice(), period = data.period || {};
+    if(!log.length) return log;
+    var have = {}; log.forEach(function(x){ have[x.date] = true; });
+    var from = log.map(function(x){ return x.date; }).sort()[0];
+    if(period.start && period.start > from) from = period.start;
+    var days = classWeekdays(name), today = iso(new Date()), d = from;
+    for(var n = 0; n < 400 && d < today && (!period.end || d <= period.end); n++, d = shiftDate(d, 'daily', 1)){
+      if(!have[d] && days.indexOf(fromIso(d).getDay()) > -1) log.push({ date: d, type: 'F', auto: true });
+    }
+    return log;
+  }
   function attInfo(name, data){
-    var a = (data || getExtra()).att[subKey(name)] || {};
-    var log = a.log || [], perF = a.perF == null ? 3 : a.perF, max = a.max == null ? null : a.max;
-    var f = log.filter(function(x){ return x.type === 'F'; }).length, r = log.length - f;
+    data = data || getExtra();
+    var a = data.att[subKey(name)] || {};
+    var log = records(name, data), perF = a.perF == null ? 3 : a.perF, max = a.max == null ? null : a.max;
+    function count(t){ return log.filter(function(x){ return x.type === t; }).length; }
+    var f = count('F'), r = count('R'), ok = count('A');
     var total = f + (perF > 0 ? Math.floor(r / perF) : 0);
     var level = '', msg = '';
     if(max != null){
@@ -3819,55 +3887,171 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
       else if(total === max){ level = 'warn'; msg = 'Estás en el límite: una falta más y lo rebasas'; }
       else if(total >= Math.ceil(max * 0.75)){ level = 'warn'; msg = 'Cerca del límite: te quedan ' + (max - total); }
     }
-    return { log: log, perF: perF, max: max, f: f, r: r, total: total, level: level, msg: msg };
+    return { log: log, ok: ok, perF: perF, max: max, f: f, r: r, total: total, level: level, msg: msg };
   }
-  function attButtonHTML(day, c){
-    var i = attInfo(c.name);
-    var txt = i.log.length || i.max != null ? 'Faltas ' + i.total + (i.max != null ? '/' + i.max : '') + ' · Retardos ' + i.r : 'Marcar falta o retardo';
-    return '<button type="button" class="ax-att ' + i.level + '" data-att="' + c.id + '" data-day="' + esc(day) + '"><i class="fas ' + (i.level ? 'fa-triangle-exclamation' : 'fa-user-check') + '"></i> ' + txt + '</button>';
+  var TYPES = { A: 'Asistí', F: 'Falté', R: 'Retardo', X: 'No hubo clase' };
+  var MARKS = { A: '✓', F: '✕', R: 'R', X: '–' };
+  /* Un registro por materia y día; sin tipo, se borra */
+  function markAttendance(name, date, type){
+    var data = getExtra(), key = subKey(name), a = data.att[key] = data.att[key] || {};
+    a.name = name;
+    a.log = (a.log || []).filter(function(x){ return x.date !== date; });
+    if(type) a.log.push({ id: Date.now(), date: date, type: type });
+    saveExtra(data); refreshAttendance();
   }
-  function lastDateFor(day){
-    var target = WEEK.indexOf(plainNorm(day)), d = new Date();
-    if(target > -1) d.setDate(d.getDate() - ((d.getDay() - target + 7) % 7));
-    return iso(d);
+  function attSummary(i){
+    return 'Asistencias ' + i.ok + ' · Faltas ' + i.total + (i.max != null ? ' de ' + i.max + ' permitidas' : '') + (i.r ? ' · Retardos ' + i.r : '');
   }
-  function openAttendance(name, day, dateValue){
-    var i = attInfo(name), key = subKey(name);
-    var rows = i.log.slice().sort(function(a, b){ return b.date.localeCompare(a.date); }).map(function(x){
-      return '<div class="ax-row"><span>' + (x.type === 'F' ? 'Falta' : 'Retardo') + ' · ' + nice(x.date) + '</span><button type="button" data-del="' + x.id + '">Quitar</button></div>';
-    }).join('');
-    var m = popup(name,
+
+  /* ---------- Panel del Cuaderno: un solo botón ---------- */
+  var calView = '';   // '' = tareas, '*' = asistencia de todas, o el nombre de una materia
+  var noteTitle = $('currentSubjectTitle'), attPanel = document.createElement('div');
+  attPanel.id = 'axAtt';
+  if(noteTitle) noteTitle.insertAdjacentElement('afterend', attPanel);
+  function panelSubject(){ return noteTitle ? noteTitle.textContent.trim() : ''; }
+  function renderAttPanel(){
+    var name = panelSubject();
+    if(!name || name === 'Materia'){ attPanel.innerHTML = ''; return; }
+    var i = attInfo(name), today = iso(new Date()), found = i.log.find(function(x){ return x.date === today; });
+    var hasClass = classWeekdays(name).indexOf(new Date().getDay()) > -1;
+    attPanel.innerHTML = (found
+        ? '<div class="ax-alert ' + ({ A: 'ok', F: 'bad', R: 'warn', X: '' })[found.type] + '"><b>' + (found.type === 'A' ? '✓ Ya tomaste asistencia hoy' : 'Hoy: ' + TYPES[found.type]) + '</b> · ' + nice(today) + '</div><button type="button" class="ax-link" data-undo>Deshacer</button>'
+        : '<button type="button" class="ax-btn ax-take" data-take>✓ Tomar asistencia</button>' + (hasClass ? '' : '<small>Según tu horario, hoy no tienes esta clase.</small>')) +
       (i.msg ? '<div class="ax-alert ' + i.level + '">' + i.msg + '</div>' : '') +
-      '<div class="ax-big">' + i.total + (i.max != null ? ' <small>de ' + i.max + ' faltas</small>' : ' <small>faltas</small>') + '</div>' +
-      '<small>' + i.f + ' faltas y ' + i.r + ' retardos' + (i.perF > 0 ? ' (' + i.perF + ' retardos = 1 falta)' : '') + '</small>' +
-      '<label>Fecha<input type="date" id="axDate" value="' + (dateValue || lastDateFor(day)) + '"></label>' +
-      '<div class="ax-two"><button type="button" class="ax-btn danger" data-add="F">+ Falta</button><button type="button" class="ax-btn warn" data-add="R">+ Retardo</button></div>' +
-      '<div class="ax-two"><label>Límite de faltas<input type="number" min="0" id="axMax" placeholder="Sin límite" value="' + (i.max == null ? '' : i.max) + '"></label>' +
-      '<label>Retardos por falta<input type="number" min="0" id="axPer" value="' + i.perF + '"></label></div>' +
-      (rows || '<small>Sin registros todavía.</small>'));
-    function change(fn){
-      var data = getExtra(), a = data.att[key] = data.att[key] || {};
-      a.name = name; a.log = a.log || []; fn(a); saveExtra(data); renderSchedule();
-      openAttendance(name, day, $('axDate').value);
-    }
-    m.querySelectorAll('[data-add]').forEach(function(b){ b.onclick = function(){
-      var date = $('axDate').value; if(!date){ alert('Elige la fecha.'); return; }
-      change(function(a){ a.log.push({ id: Date.now(), date: date, type: b.dataset.add }); });
-    }; });
-    m.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = function(){
-      change(function(a){ a.log = a.log.filter(function(x){ return String(x.id) !== b.dataset.del; }); });
-    }; });
-    function limit(id, prop){ $(id).onchange = function(){
-      var v = num(this.value);
-      change(function(a){ if(v == null || v < 0) delete a[prop]; else a[prop] = Math.floor(v); });
-    }; }
-    limit('axMax', 'max'); limit('axPer', 'perF');
+      '<small>' + attSummary(i) + '</small><button type="button" class="ax-btn" data-cal>📅 Ver mis días</button>';
   }
-  scheduleGridContainer.addEventListener('click', function(e){
-    var b = e.target.closest('[data-att]'); if(!b) return;
-    var c = (getSchedule()[b.dataset.day] || []).find(function(x){ return String(x.id) === b.dataset.att; });
-    if(c) openAttendance(c.name, b.dataset.day);
+  attPanel.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    var name = panelSubject();
+    if(b.hasAttribute('data-take')) markAttendance(name, iso(new Date()), 'A');
+    else if(b.hasAttribute('data-undo')) markAttendance(name, iso(new Date()), null);
+    else {
+      calView = name; currentDate = new Date();
+      var app = document.querySelector('#appSwitcher [data-app="agenda"]'); if(app) app.click();
+      document.querySelector('.tab-btn[data-target="tasksSection"]').click();
+    }
   });
+  if(noteTitle) new MutationObserver(renderAttPanel).observe(noteTitle, { childList: true, characterData: true, subtree: true });
+  function refreshAttendance(){ renderAttPanel(); renderCalendar(); }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) renderAttPanel(); });
+
+  /* ---------- El calendario de la Agenda muestra asistencias y periodos ---------- */
+  var calBar = document.createElement('div'); calBar.id = 'axCalBar';
+  var calInfo = document.createElement('div'); calInfo.id = 'axCalInfo';
+  var wrapper = calendarGrid.parentNode;
+  wrapper.parentNode.insertBefore(calBar, wrapper);
+  wrapper.parentNode.insertBefore(calInfo, wrapper.nextSibling);
+
+  function attSubjects(){ return Array.from(allSubjects().values()).filter(function(n){ return classWeekdays(n).length || (getExtra().att[subKey(n)] || {}).log; }); }
+  /* registros de la vista actual, agrupados por fecha */
+  function viewRecords(){
+    var data = getExtra(), by = {};
+    (calView === '*' ? attSubjects() : [calView]).forEach(function(name){
+      records(name, data).forEach(function(x){ (by[x.date] = by[x.date] || []).push({ name: name, type: x.type }); });
+    });
+    return by;
+  }
+  function periodLabels(date, period){
+    var out = [];
+    if(period.start === date) out.push('Inicio');
+    if(period.end === date) out.push('Fin');
+    (period.parciales || []).forEach(function(p, i){
+      if(p.start === date) out.push('▶P' + (i + 1));
+      if(p.end === date) out.push('P' + (i + 1) + '◀');
+    });
+    return out;
+  }
+  function decorateCalendar(){
+    var data = getExtra(), period = data.period || {};
+    var names = attSubjects();
+    calBar.innerHTML = '<select id="axView" aria-label="Qué ver en el calendario"><option value="">Ver tareas</option><option value="*">Ver asistencia (todas)</option>' +
+      names.map(function(n){ return '<option value="' + esc(n) + '">Asistencia: ' + esc(n) + '</option>'; }).join('') + '</select><button type="button" class="ax-btn" id="axPeriod">🗓 Mis periodos</button>';
+    if(calView && calView !== '*' && names.indexOf(calView) < 0) $('axView').insertAdjacentHTML('beforeend', '<option value="' + esc(calView) + '">Asistencia: ' + esc(calView) + '</option>');
+    $('axView').value = calView;
+    $('axView').onchange = function(){ calView = this.value; renderCalendar(); };
+    $('axPeriod').onclick = openPeriods;
+
+    calendarGrid.classList.toggle('ax-attview', !!calView);
+    var by = calView ? viewRecords() : {};
+    Array.prototype.forEach.call(calendarGrid.querySelectorAll('.calendar-day:not(.empty)'), function(cell, idx){
+      var date = iso(new Date(currentDate.getFullYear(), currentDate.getMonth(), idx + 1));
+      cell.dataset.date = date;
+      var list = by[date];
+      if(list){
+        var n = {}; list.forEach(function(x){ n[x.type] = (n[x.type] || 0) + 1; });
+        cell.classList.add('ax-' + ['F','R','A','X'].find(function(t){ return n[t]; }));
+        cell.insertAdjacentHTML('beforeend', '<div class="ax-mk">' + ['A','R','F','X'].filter(function(t){ return n[t]; }).map(function(t){ return MARKS[t] + (calView === '*' && list.length > 1 ? n[t] : ''); }).join(' ') + '</div>');
+      }
+      periodLabels(date, period).forEach(function(l){ cell.insertAdjacentHTML('beforeend', '<div class="ax-per">' + l + '</div>'); });
+    });
+    renderCalInfo(data);
+  }
+  function renderCalInfo(data){
+    if(!calView){ calInfo.innerHTML = ''; return; }
+    var html = '<small>✓ asististe · ✕ faltaste · R retardo · – no hubo clase. Toca un día para corregirlo.</small>';
+    if(calView !== '*'){
+      var i = attInfo(calView, data), period = data.period || {};
+      html += (i.msg ? '<div class="ax-alert ' + i.level + '">' + i.msg + '</div>' : '') + '<b>' + attSummary(i) + '</b>';
+      (period.parciales || []).forEach(function(p, n){
+        if(!p.start || !p.end) return;
+        var inside = i.log.filter(function(x){ return x.date >= p.start && x.date <= p.end; });
+        function c(t){ return inside.filter(function(x){ return x.type === t; }).length; }
+        html += '<div>Parcial ' + (n + 1) + ' → Asistencias ' + c('A') + ' · Faltas ' + c('F') + (c('R') ? ' · Retardos ' + c('R') : '') + '</div>';
+      });
+      html += '<div class="ax-two"><label>Faltas permitidas<input type="number" min="0" data-lim="max" placeholder="Sin límite" value="' + (i.max == null ? '' : i.max) + '"></label><label>Retardos que hacen 1 falta<input type="number" min="0" data-lim="perF" value="' + i.perF + '"></label></div>';
+    }
+    calInfo.innerHTML = html;
+  }
+  calInfo.addEventListener('change', function(e){
+    var prop = e.target.dataset.lim; if(!prop) return;
+    var data = getExtra(), key = subKey(calView), a = data.att[key] = data.att[key] || {}, v = num(e.target.value);
+    a.name = calView; a.log = a.log || [];
+    if(v == null || v < 0) delete a[prop]; else a[prop] = Math.floor(v);
+    saveExtra(data); renderCalInfo(data); renderAttPanel();
+  });
+  /* en la vista de asistencia, tocar un día corrige la asistencia en vez de abrir las tareas */
+  calendarGrid.addEventListener('click', function(e){
+    var cell = e.target.closest('.calendar-day:not(.empty)');
+    if(!calView || !cell) return;
+    e.stopPropagation();
+    openAttDay(cell.dataset.date);
+  }, true);
+  function openAttDay(date){
+    var wd = fromIso(date).getDay(), recs = viewRecords()[date] || [];
+    var names = (calView === '*' ? attSubjects() : [calView]).filter(function(n){
+      return calView !== '*' || classWeekdays(n).indexOf(wd) > -1 || recs.some(function(x){ return x.name === n; });
+    });
+    var types = date > iso(new Date()) ? ['X'] : ['A','F','R','X'];
+    var m = popup('Asistencia del ' + nice(date), names.map(function(n, i){
+      var found = recs.find(function(x){ return x.name === n; });
+      return '<b>' + esc(n) + '</b><div class="ax-marks">' + types.map(function(t){
+        var on = found && found.type === t;
+        return '<button type="button" class="ax-btn ax-mark ' + t + (on ? ' on' : '') + '" data-i="' + i + '" data-t="' + t + '" aria-pressed="' + !!on + '">' + (on ? '✓ ' : '') + TYPES[t] + '</button>';
+      }).join('') + '</div>';
+    }).join('') || '<small>No tienes clases ese día.</small>');
+    m.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ markAttendance(names[+b.dataset.i], date, b.dataset.t); openAttDay(date); }; });
+  }
+
+  /* ---------- Periodos escolares ---------- */
+  function openPeriods(){
+    var data = getExtra(), p = data.period || {}, n = boletaCfg(data).n, html = '';
+    function field(label, id, v){ return '<label>' + label + '<input type="date" id="' + id + '" value="' + (v || '') + '"></label>'; }
+    html += '<b>Mis clases</b><div class="ax-two">' + field('Inician', 'axS', p.start) + field('Terminan', 'axE', p.end) + '</div>';
+    for(var i = 0; i < n; i++){
+      var q = (p.parciales || [])[i] || {};
+      html += '<b>Parcial ' + (i + 1) + '</b><div class="ax-two">' + field('Inicia', 'axS' + i, q.start) + field('Termina', 'axE' + i, q.end) + '</div>';
+    }
+    popup('Mis periodos', html + '<small>La cantidad de parciales se cambia en la pestaña Notas.</small><button type="button" class="ax-btn primary" id="axSavePer">Guardar</button>');
+    $('axSavePer').onclick = function(){
+      var out = { start: $('axS').value, end: $('axE').value, parciales: [] };
+      for(var i = 0; i < n; i++) out.parciales.push({ start: $('axS' + i).value, end: $('axE' + i).value });
+      if([out].concat(out.parciales).some(function(x){ return x.start && x.end && x.end < x.start; })){ alert('Una fecha de término es anterior a su inicio.'); return; }
+      var d = getExtra(); d.period = out; saveExtra(d); closePopup(); refreshAttendance();
+    };
+  }
+  document.querySelector('.tab-btn[data-target="tasksSection"]').addEventListener('click', function(){ renderCalendar(); });
+  document.querySelector('#appSwitcher [data-app="agenda"]') && document.querySelector('#appSwitcher [data-app="agenda"]').addEventListener('click', function(){ setTimeout(renderCalendar, 50); });
+
   /* Si se renombra una materia en el horario, sus faltas y calificaciones la siguen */
   function moveExtra(oldName, newName){
     var from = subKey(oldName), to = subKey(newName);
@@ -3881,7 +4065,6 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
   }
 
   /* ---------- Calificaciones ---------- */
-  var openGrade = '';
   function allSubjects(){
     var map = new Map();
     function add(n){ if(!n || n === 'General') return; var k = subKey(n); if(!map.has(k)) map.set(k, n); }
@@ -3892,134 +4075,117 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
     Object.keys(data.grades).forEach(function(k){ add(data.grades[k].name); });
     return map;
   }
-  function gradeEntry(data, key, name){
-    var g = data.grades[key] = data.grades[key] || {};
-    g.name = g.name || name;
-    g.cfg = g.cfg || { max: 10, pass: 6, exempt: 8, finalW: 30, finalG: null };
-    g.items = g.items || [];
-    return g;
+  /* Solo parciales: los porcentajes valen para todas las materias */
+  function boletaCfg(data){
+    var c = data.boleta || {};
+    var n = c.n || 3;
+    return { n: n, w: c.w && c.w.length === n ? c.w : null, pass: c.pass == null ? 6 : c.pass, name: c.name || '' };
   }
+  function weights(c){ var w = []; for(var i = 0; i < c.n; i++) w.push(c.w ? c.w[i] : 100 / c.n); return w; }
+  function maxGrade(c){ return c.pass > 10 ? 100 : 10; }
+  function pct(v){ return +(+v).toFixed(2); }
+  function fix1(v){ return (Math.floor(v * 10 + 1e-7) / 10).toFixed(1); }   // sin redondear hacia arriba
   function up(v){ return (Math.ceil(v * 10 - 1e-7) / 10).toFixed(1); }
-  function compute(g){
-    var c = g.cfg, F = c.finalW || 0, gradedW = 0, points = 0, totalW = 0;
-    g.items.forEach(function(x){
-      var w = x.w || 0; totalW += w;
-      if(x.g != null){ gradedW += w; points += x.g * w; }
-    });
-    var out = { avg: gradedW ? points / gradedW : null, lines: [] };
-    function line(type, text){ out.lines.push({ type: type, text: text }); }
-    if(totalW + F > 100.001){ line('bad', 'Los pesos suman ' + +(totalW + F).toFixed(2) + '% (evaluaciones ' + +totalW.toFixed(2) + '% + final ' + F + '%). Deben sumar 100%.'); return out; }
-    var pending = Math.max(0, 100 - F - gradedW), base = 100 - F;
-    if(100 - F - totalW > 0.001) line('info', 'Falta registrar ' + +(100 - F - totalW).toFixed(2) + '% de evaluaciones; se cuenta como pendiente.');
-
-    if(F > 0 && base > 0){
-      if(pending < 0.001){
-        var pre = points / base;
-        line(pre >= c.exempt - 1e-9 ? 'ok' : 'bad', pre >= c.exempt - 1e-9 ? '¡Exentas! Promedio antes del final: ' + pre.toFixed(2) : 'No alcanzas a exentar (promedio ' + pre.toFixed(2) + ', se pide ' + c.exempt + ').');
-      } else {
-        var ex = (c.exempt * base - points) / pending;
-        if(ex <= 0) line('ok', 'Ya tienes asegurado exentar.');
-        else if(ex > c.max + 1e-9) line('bad', 'Para exentar ya no alcanza, ni sacando ' + c.max + ' en lo que falta.');
-        else line('info', 'Para exentar: promedia ' + up(ex) + ' en lo que falta antes del final (' + +pending.toFixed(2) + '%).');
-      }
+  function compute(c, grades){
+    var w = weights(c), total = w.reduce(function(a, b){ return a + b; }, 0), points = 0, used = 0, left = 0, pending = 0;
+    if(Math.abs(total - 100) > 0.05) return { avg: null, state: 'bad', text: 'Los porcentajes suman ' + pct(total) + '%. Deben sumar 100%.' };
+    for(var i = 0; i < c.n; i++){
+      if(grades[i] == null){ left += w[i]; if(w[i] > 0) pending++; }
+      else { points += grades[i] * w[i]; used += w[i]; }
     }
-
-    if(F > 0 && c.finalG != null){
-      var total = (points + c.finalG * F) / (gradedW + F);
-      if(pending < 0.001) line(total >= c.pass - 1e-9 ? 'ok' : 'bad', 'Calificación de la materia: ' + total.toFixed(2) + (total >= c.pass - 1e-9 ? ' · Aprobada' : ' · No aprobada'));
-      else line('info', 'Con el final capturado vas en ' + total.toFixed(2) + '; faltan evaluaciones.');
-      return out;
+    var avg = used ? points / used : null;
+    if(!used) return { avg: null, state: '', text: 'Anota tu primer parcial.' };
+    if(left < 0.001){
+      var ok = points / 100 >= c.pass - 1e-7;
+      return { avg: points / 100, done: true, state: ok ? 'ok' : 'bad', short: ok ? 'Aprobada' : 'No aprobada', text: 'Calificación final: ' + fix1(points / 100) + (ok ? ' · Aprobada' : ' · No aprobada') };
     }
-    var rest = pending + F;
-    if(rest < 0.001){
-      var done = points / 100;
-      line(done >= c.pass - 1e-9 ? 'ok' : 'bad', 'Calificación final: ' + done.toFixed(2) + (done >= c.pass - 1e-9 ? ' · Aprobada' : ' · No aprobada'));
-      return out;
-    }
-    var need = (c.pass * 100 - points) / rest;
-    if(need <= 0) line('ok', 'Ya tienes asegurado aprobar.');
-    else if(need > c.max + 1e-9) line('bad', 'Para pasar ya no alcanza, ni sacando ' + c.max + ' en lo que falta.');
-    else if(F > 0 && pending < 0.001) line('main', 'Para pasar necesitas ' + up(need) + ' en el final.');
-    else {
-      line('main', 'Para pasar: promedia ' + up(need) + ' en todo lo que falta (' + +rest.toFixed(2) + '%' + (F > 0 ? ', final incluido' : '') + ').');
-      if(F > 0 && out.avg != null){
-        var onFinal = (c.pass * 100 - points - out.avg * pending) / F;
-        line('info', 'Si en lo pendiente mantienes ' + out.avg.toFixed(2) + ', en el final necesitas ' + (onFinal <= 0 ? '0' : onFinal > c.max + 1e-9 ? 'más de ' + c.max + ' (no alcanza)' : up(onFinal)) + '.');
-      }
-    }
+    var need = (c.pass * 100 - points) / left, out = { avg: avg, short: 'En curso', state: 'main' };
+    if(need <= 0){ out.state = 'ok'; out.text = 'Ya pasaste la materia.'; }
+    else if(need > maxGrade(c) + 1e-7){ out.state = 'bad'; out.text = 'Ya no alcanza para pasar, ni sacando ' + maxGrade(c) + '.'; }
+    else out.text = 'Para pasar necesitas ' + up(need) + (pending > 1 ? ' en promedio en los ' + pending + ' parciales que faltan.' : ' en el parcial que falta.');
     return out;
   }
-  function resultHTML(g){
-    var r = compute(g);
-    return '<div class="ax-big">' + (r.avg == null ? '—' : r.avg.toFixed(2)) + ' <small>promedio actual</small></div>' +
-      r.lines.map(function(l){ return '<div class="ax-alert ' + l.type + '">' + esc(l.text) + '</div>'; }).join('');
+  function gradesOf(data, key, n){
+    var p = (data.grades[key] || {}).p || [], out = [];
+    for(var i = 0; i < n; i++) out.push(p[i] == null ? null : p[i]);
+    return out;
   }
+  function resultHTML(r){ return '<div class="ax-alert ' + r.state + '">' + esc(r.text) + '</div>'; }
   function renderGrades(){
-    var box = $('gradesContainer'), data = getExtra(), subs = allSubjects(), html = '';
-    if(!subs.size){ box.innerHTML = '<div class="empty-msg">Agrega materias en la pestaña Horario para registrar calificaciones.</div>'; return; }
+    var box = $('gradesContainer'), data = getExtra(), c = boletaCfg(data), w = weights(c), subs = allSubjects(), i;
+    var html = '<div class="ax-card ax-body"><label>¿Cuántos parciales son?<select data-b="n">';
+    for(i = 1; i <= 6; i++) html += '<option' + (i === c.n ? ' selected' : '') + '>' + i + '</option>';
+    html += '</select></label><small>Cuánto vale cada parcial. Se reparten solos; cámbialos si tu escuela usa otros.</small><div class="ax-parts">';
+    for(i = 0; i < c.n; i++) html += '<label>Parcial ' + (i + 1) + ' %<input type="number" step="any" min="0" max="100" data-b="w" data-i="' + i + '" value="' + pct(w[i]) + '"></label>';
+    html += '</div><label>Se pasa con<input type="number" step="any" min="0" max="100" data-b="pass" value="' + c.pass + '"></label><div class="ax-warnw">' + weightWarning(c) + '</div></div>';
+    if(!subs.size){ box.innerHTML = html + '<div class="empty-msg">Agrega materias en la pestaña Horario.</div>'; return; }
     subs.forEach(function(name, key){
-      var g = gradeEntry(data, key, name), r = compute(g), i = attInfo(name, data), open = openGrade === key;
-      html += '<div class="ax-card" data-key="' + esc(key) + '"><button type="button" class="ax-sum" data-g="toggle" aria-expanded="' + open + '"><span>' + esc(name) +
-        (i.level ? ' <i class="fas fa-triangle-exclamation ax-' + i.level + '" title="' + i.msg + '"></i>' : '') +
-        '</span><b class="ax-avg">' + (r.avg == null ? '—' : r.avg.toFixed(2)) + '</b></button>';
-      if(open){
-        var c = g.cfg;
-        function field(label, prop, v){ return '<label>' + label + '<input type="number" step="any" min="0" data-cfg="' + prop + '" value="' + (v == null ? '' : v) + '"></label>'; }
-        html += '<div class="ax-body"><div class="ax-result">' + resultHTML(g) + '</div>';
-        html += '<div class="ax-grid ax-th"><span>Parcial / tarea</span><span>Peso %</span><span>Nota</span><span></span></div>';
-        g.items.forEach(function(x){
-          html += '<div class="ax-grid" data-item="' + x.id + '"><input data-f="name" value="' + esc(x.name) + '" aria-label="Nombre"><input type="number" step="any" min="0" max="100" data-f="w" value="' + (x.w == null ? '' : x.w) + '" aria-label="Peso en porcentaje"><input type="number" step="any" min="0" data-f="g" value="' + (x.g == null ? '' : x.g) + '" placeholder="—" aria-label="Calificación"><button type="button" data-g="del" aria-label="Quitar">✕</button></div>';
-        });
-        html += '<button type="button" class="ax-btn" data-g="add">+ Agregar parcial o tarea</button>';
-        html += '<div class="ax-two">' + field('Peso del final %', 'finalW', c.finalW) + field('Nota del final', 'finalG', c.finalG) + '</div>';
-        html += '<div class="ax-two">' + field('Para pasar', 'pass', c.pass) + field('Para exentar', 'exempt', c.exempt) +
-          '<label>Escala<select data-cfg="max"><option value="10"' + (c.max === 10 ? ' selected' : '') + '>0 a 10</option><option value="100"' + (c.max === 100 ? ' selected' : '') + '>0 a 100</option></select></label></div>';
-        html += '<small>Pon peso 0 en el final si la materia no tiene. Cada materia es distinta: revisa los pesos y mínimos de tu programa. No se aplica redondeo.</small></div>';
-      }
-      html += '</div>';
+      var g = gradesOf(data, key, c.n), r = compute(c, g);
+      html += '<div class="ax-card ax-body" data-key="' + esc(key) + '"><div class="ax-title"><b>' + esc(name) + '</b><b class="ax-avg">' + (r.avg == null ? '—' : fix1(r.avg)) + '</b></div><div class="ax-parts">';
+      for(i = 0; i < c.n; i++) html += '<label>Parcial ' + (i + 1) + '<input type="number" step="any" min="0" data-p="' + i + '" value="' + (g[i] == null ? '' : g[i]) + '" placeholder="—"></label>';
+      html += '</div><div class="ax-result">' + resultHTML(r) + '</div></div>';
     });
+    html += '<div class="ax-card ax-body"><b>Mi boleta</b><label>Tu nombre (opcional)<input type="text" data-b="name" value="' + esc(c.name) + '"></label><div id="axBoleta">' + boletaHTML() + '</div><button type="button" class="ax-btn primary" data-pdf>Imprimir o guardar en PDF</button></div>';
     box.innerHTML = html;
   }
-  function gradeChange(target, fn){
-    var card = target.closest('.ax-card'), key = card.dataset.key, data = getExtra();
-    var g = gradeEntry(data, key, allSubjects().get(key));
-    fn(g); saveExtra(data); return { card: card, g: g };
+  function weightWarning(c){
+    var total = weights(c).reduce(function(a, b){ return a + b; }, 0);
+    return Math.abs(total - 100) > 0.05 ? '<div class="ax-alert bad">Suman ' + pct(total) + '%. Deben sumar 100%.</div>' : '';
   }
-  $('gradesContainer').addEventListener('click', function(e){
-    var b = e.target.closest('[data-g]'); if(!b) return;
-    var key = b.closest('.ax-card').dataset.key;
-    if(b.dataset.g === 'toggle'){ openGrade = openGrade === key ? '' : key; }
-    else gradeChange(b, function(g){
-      if(b.dataset.g === 'add') g.items.push({ id: Date.now(), name: 'Evaluación ' + (g.items.length + 1), w: null, g: null });
-      else g.items = g.items.filter(function(x){ return String(x.id) !== b.closest('[data-item]').dataset.item; });
+  function boletaHTML(){
+    var data = getExtra(), c = boletaCfg(data), sum = 0, count = 0, allDone = true, i;
+    var html = '<table class="ax-table"><thead><tr><th>Materia</th>';
+    for(i = 0; i < c.n; i++) html += '<th>P' + (i + 1) + '</th>';
+    html += '<th>Calif.</th></tr></thead><tbody>';
+    allSubjects().forEach(function(name, key){
+      var g = gradesOf(data, key, c.n), r = compute(c, g);
+      if(r.avg != null){ sum += r.avg; count++; }
+      if(!r.done) allDone = false;
+      html += '<tr><td>' + esc(name) + '<small>' + (r.short || 'Sin calificaciones') + '</small></td>';
+      g.forEach(function(v){ html += '<td>' + (v == null ? '—' : v) + '</td>'; });
+      html += '<td><b>' + (r.avg == null ? '—' : fix1(r.avg)) + '</b></td></tr>';
     });
-    renderGrades();
-  });
-  function clamp(v, max){ return v == null ? null : Math.max(0, Math.min(max, v)); }
-  function gradeInput(e){
-    var t = e.target;
-    if(!t.dataset.f && !t.dataset.cfg) return;
-    var res = gradeChange(t, function(g){
-      var c = g.cfg;
-      if(t.dataset.cfg){
-        if(t.dataset.cfg === 'max'){
-          var m = +t.value, k = m / c.max;
-          if(k !== 1){ c.max = m; c.pass *= k; c.exempt *= k; g.items.forEach(function(x){ if(x.g != null) x.g *= k; }); if(c.finalG != null) c.finalG *= k; }
-        } else if(t.dataset.cfg === 'finalG') c.finalG = clamp(num(t.value), c.max);
-        else c[t.dataset.cfg] = clamp(num(t.value), t.dataset.cfg === 'finalW' ? 100 : c.max) || 0;
-        return;
-      }
-      var x = g.items.find(function(x){ return String(x.id) === t.closest('[data-item]').dataset.item; });
-      if(!x) return;
-      if(t.dataset.f === 'name') x.name = t.value;
-      else x[t.dataset.f] = clamp(num(t.value), t.dataset.f === 'w' ? 100 : c.max);
-    });
-    if(t.dataset.cfg === 'max'){ renderGrades(); return; }
-    res.card.querySelector('.ax-result').innerHTML = resultHTML(res.g);
-    var avg = compute(res.g).avg;
-    res.card.querySelector('.ax-avg').textContent = avg == null ? '—' : avg.toFixed(2);
+    return html + '</tbody></table><p class="ax-general">Promedio general' + (allDone ? '' : ' (hasta ahora)') + ': <b>' + (count ? fix1(sum / count) : '—') + '</b></p>';
   }
-  $('gradesContainer').addEventListener('input', gradeInput);
+  function printBoleta(){
+    var c = boletaCfg(getExtra()), w = weights(c), el = document.createElement('div');
+    el.id = 'axPrint';
+    el.innerHTML = '<h1>Boleta de calificaciones</h1><p>' + (c.name ? '<b>' + esc(c.name) + '</b><br>' : '') + 'Fecha: ' + nice(iso(new Date())) + '<br>' +
+      w.map(function(v, i){ return 'P' + (i + 1) + ' = ' + pct(v) + '%'; }).join(' · ') + ' · Se pasa con ' + c.pass + '</p>' + boletaHTML() +
+      '<p><small>Control personal, no es un documento oficial.</small></p>';
+    var old = $('axPrint'); if(old) old.remove();
+    document.body.appendChild(el);
+    document.documentElement.classList.add('ax-printing');
+    window.addEventListener('afterprint', function done(){
+      window.removeEventListener('afterprint', done);
+      document.documentElement.classList.remove('ax-printing'); el.remove();
+    });
+    window.print();
+  }
+  function onGrade(e){
+    var t = e.target, data = getExtra(), c = boletaCfg(data), b = t.dataset.b;
+    function store(){ data.boleta = c; saveExtra(data); }
+    if(b === 'n'){ c.n = +t.value; c.w = null; store(); renderGrades(); return; }
+    if(b === 'name'){ c.name = t.value; store(); return; }
+    if(b === 'w'){ c.w = weights(c); c.w[+t.dataset.i] = Math.max(0, Math.min(100, num(t.value) || 0)); store(); }
+    else if(b === 'pass'){ c.pass = Math.max(0, Math.min(100, num(t.value) || 0)); store(); }
+    else if(t.dataset.p != null){
+      var card = t.closest('[data-key]'), key = card.dataset.key, v = num(t.value);
+      var g = data.grades[key] = data.grades[key] || { name: allSubjects().get(key) };
+      g.p = g.p || [];
+      g.p[+t.dataset.p] = v == null ? null : Math.max(0, Math.min(maxGrade(c), v));
+      saveExtra(data);
+    } else return;
+    $('gradesContainer').querySelectorAll('[data-key]').forEach(function(card){
+      var r = compute(c, gradesOf(data, card.dataset.key, c.n));
+      card.querySelector('.ax-result').innerHTML = resultHTML(r);
+      card.querySelector('.ax-avg').textContent = r.avg == null ? '—' : fix1(r.avg);
+    });
+    $('gradesContainer').querySelector('.ax-warnw').innerHTML = weightWarning(c);
+    if($('axBoleta')) $('axBoleta').innerHTML = boletaHTML();
+  }
+  $('gradesContainer').addEventListener('input', onGrade);
+  $('gradesContainer').addEventListener('click', function(e){ if(e.target.closest('[data-pdf]')) printBoleta(); });
   document.querySelector('.tab-btn[data-target="gradesSection"]').addEventListener('click', renderGrades);
 
   /* ---------- Exportar .ics ---------- */
@@ -4069,7 +4235,9 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
         var p = String(c.time || '').split(/-|–| a /), a = minutes(p[0]), b = minutes(p[1]);
         if(wd < 0 || a == null){ skipped.push(c.name + ' (' + day + ')'); return; }
         if(b == null) b = a + 60; else if(b <= a) b += 720;
-        var first = new Date(); first.setHours(0, 0, 0, 0); first.setDate(first.getDate() + ((wd - first.getDay() + 7) % 7));
+        var first = new Date(); first.setHours(0, 0, 0, 0);
+        var begin = (getExtra().period || {}).start; if(begin && begin > iso(first)) first = fromIso(begin);
+        first.setDate(first.getDate() + ((wd - first.getDay() + 7) % 7));
         if(iso(first) > until) return;
         var start = new Date(first); start.setMinutes(a); var end = new Date(first); end.setMinutes(b);
         var lines = ['SUMMARY:' + icsText(c.name), 'DTSTART:' + stamp(start), 'DTEND:' + stamp(end), 'RRULE:FREQ=WEEKLY;UNTIL=' + until.replace(/-/g, '') + 'T235959'];
@@ -4087,7 +4255,7 @@ html #appAgenda .calendar-day .preview-dot.pri-baja,#appAgenda .ax-pri.pri-baja{
     popup('Enviar a mi calendario',
       '<label>Avisarme de cada entrega<select id="axRem"><option value="both">El día antes (9:00) y el mismo día (8:00)</option><option value="before">El día antes (9:00)</option><option value="same">El mismo día (8:00)</option></select></label>' +
       '<button type="button" class="ax-btn primary" id="axTasks">Descargar entregas</button><hr>' +
-      '<label>Las clases terminan el<input type="date" id="axUntil" value="' + shiftDate(iso(new Date()), 'monthly', 5) + '"></label>' +
+      '<label>Las clases terminan el<input type="date" id="axUntil" value="' + ((getExtra().period || {}).end >= iso(new Date()) ? getExtra().period.end : shiftDate(iso(new Date()), 'monthly', 5)) + '"></label>' +
       '<label>Avisarme antes de clase<select id="axBefore"><option value="10">10 minutos</option><option value="30">30 minutos</option><option value="0">Sin aviso</option></select></label>' +
       '<button type="button" class="ax-btn primary" id="axSched">Descargar horario</button>' +
       '<small><b>iPhone:</b> abre el archivo y elige agregar los eventos.<br><b>Google Calendar:</b> se importa desde calendar.google.com en una computadora (Configuración → Importar y exportar). Google puede ignorar los avisos del archivo: revisa las notificaciones del calendario donde lo importes.<br>Es una copia: si cambias algo aquí, vuelve a exportar.</small>');
