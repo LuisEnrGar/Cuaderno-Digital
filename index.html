@@ -2193,6 +2193,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
 #appAgenda .ax-subj{display:flex;flex-direction:column;gap:6px;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px}
 #appAgenda .ax-subj h4{margin:0;font-size:1rem;color:#fff}
 </style>
+<style>#previewDate{display:none}</style>
 </head>
 <body>
 <div id="gtuLock"><div class="gtuBox">
@@ -5067,9 +5068,8 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
   };
 
   function sheetHTML(note){
-    var d = note.date ? note.date.split('-').reverse().join('/') : '';
     return '<div class="notebook-sheet"><div class="notebook-header"><span class="notebook-title ' + fontOk(note.titleFont) + '">' + escapeHtml(note.title || '') + '</span>' +
-      (d ? '<span class="notebook-date"><i class="fas fa-calendar-alt"></i> ' + d + '</span>' : '') + '</div><div class="notebook-body-content">' +
+      '<span class="notebook-date">' + window.__nbNombre(window.__nbNum(note)) + '</span></div><div class="notebook-body-content">' +
       buildBodyHTML(note.elements || [], false, '', '') + '</div>' +
       sigsHTML(sigNormalize(note), false) + '</div>';
   }
@@ -5906,6 +5906,18 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     for(var i = 0; i < l.length; i++){ var q = l[i]; if(date && (q.start || q.end) && (!q.start || date >= q.start) && (!q.end || date <= q.end)) return i + 1; }
     return 0;
   };
+  window.__nbNum = function(n){ return +n.parcial || window.__nbParcial(n.date); };
+  window.__nbNombre = function(k){ return k ? (['Primer','Segundo','Tercer','Cuarto','Quinto','Sexto'][k - 1] || k + '.º') + ' parcial' : 'Sin parcial'; };
+  var selParcial = document.createElement('select');
+  (function(){
+    var n = 3; try{ n = JSON.parse(localStorage.getItem('gtu_agenda_extra_v1')).boleta.n || 3; }catch(e){}
+    var o = '<option value="">Parcial: automático</option>';
+    for(var i = 1; i <= n; i++) o += '<option value="' + i + '">' + window.__nbNombre(i) + '</option>';
+    selParcial.innerHTML = o; selParcial.id = 'noteParcial'; selParcial.setAttribute('aria-label', 'Parcial del apunte');
+    selParcial.style.cssText = 'max-width:170px;color:#111;background:#fff;border-radius:8px;padding:6px;';
+    selParcial.onchange = function(){ markDirty(); };
+    noteDateInput.style.display = 'none'; noteDateInput.after(selParcial);
+  })();
   function renderNotesThumbnails(){
     var notes = getNotes();
     var subNotes = notes[currentSelectedSubject] || [];
@@ -5913,11 +5925,11 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     if(subNotes.length === 0){ notesGridContainer.innerHTML = '<div class="empty-msg" style="grid-column: 1/-1;">No hay hojas de apunte. ¡Crea la primera abajo!</div>'; return; }
 
     var html = '', last = null, P = window.__nbParcial;
-    var any = subNotes.some(function(n){ return P(n.date); });
-    if(any) subNotes = subNotes.slice().sort(function(a, b){ return (P(a.date) || 99) - (P(b.date) || 99); });
+    var any = subNotes.some(function(n){ return window.__nbNum(n); });
+    if(any) subNotes = subNotes.slice().sort(function(a, b){ return (window.__nbNum(a) || 99) - (window.__nbNum(b) || 99); });
     subNotes.forEach(function(note){
-      var k = P(note.date);
-      if(any && k !== last){ last = k; html += '<div style="grid-column:1/-1;font-weight:700;margin-top:6px;">' + (k ? 'Parcial ' + k : 'Fuera de los parciales') + '</div>'; }
+      var k = window.__nbNum(note);
+      if(any && k !== last){ last = k; html += '<div style="grid-column:1/-1;font-weight:700;margin-top:6px;">' + (k ? window.__nbNombre(k) : 'Sin parcial') + '</div>'; }
       var formattedDate = note.date ? note.date.split('-').reverse().join('/') : '';
       var firstText = ''; var firstFont = 'font-quicksand';
       if(note.elements && note.elements.length > 0){
@@ -5926,7 +5938,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
       }
       html += '<div class="note-thumb-card ' + firstFont + '" onclick="openNoteDetail(' + note.id + ')">';
       html += '<div><div class="nt-title">' + escapeHtml(note.title || '') + '</div>';
-      if(formattedDate) html += '<div class="nt-date">' + formattedDate + '</div>';
+      html += '<div class="nt-date" style="font-weight:800;">' + window.__nbNombre(k) + '</div>';
       html += '</div><div class="nt-snippet">' + escapeHtml(firstText) + '</div></div>';
     });
     notesGridContainer.innerHTML = html;
@@ -5997,6 +6009,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
   }
 
   function doStartEditNote(id){
+    selParcial.value = String((((getNotes()[currentSelectedSubject] || []).find(function(n){ return n.id === id; })) || {}).parcial || '');
     var notes = getNotes();
     var subNotes = notes[currentSelectedSubject] || [];
     var note = subNotes.find(function(n){ return n.id === id; });
@@ -6024,6 +6037,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
   }
 
   function cancelEditingNote(){
+    selParcial.value = '';
     editingNoteId = null; noteTitleInput.value = ''; noteDateInput.value = todayLocal(); noteContentInput.value = '';
     currentTitleFont = 'font-quicksand'; currentTextFont = 'font-quicksand'; titleFontIndicator.textContent = 'Quicksand'; textFontIndicator.textContent = 'Quicksand';
     cancelElementEdit(); tempElementsList = []; tempSignatures = [];
@@ -6057,7 +6071,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     }
     var notes = getNotes(), list = notes[currentSelectedSubject] = notes[currentSelectedSubject] || [];
     var data = { title: title, date: noteDateInput.value || todayLocal(), titleFont: currentTitleFont, elements: JSON.parse(JSON.stringify(els)),
-                 signatures: sigs, signature: sigs.length ? sigs[0].img : '' };   // "signature" se conserva para respaldos/versiones anteriores
+                 signatures: sigs, signature: sigs.length ? sigs[0].img : '', parcial: +selParcial.value || 0 };   // "signature" se conserva para respaldos/versiones anteriores
     var note = editingNoteId && list.find(function(n){ return n.id === editingNoteId; });
     if(note){ Object.assign(note, data); }
     else { note = Object.assign({ id: Date.now() }, data); list.push(note); editingNoteId = note.id; }
@@ -8118,7 +8132,7 @@ btn('📝 Examen de la materia',function(){
  var l=subjectNotes();if(!l.length){alert('Aún no hay hojas en esta materia.');return}
  var box=overlay('¿De qué quieres el examen?'),row=el('div','','xr'),P=window.__nbParcial,found=false;box.appendChild(row);
  btn('Todos los apuntes ('+l.length+')',function(){study(l)},row);
- for(var i=1;i<=6;i++)(function(i){var g=l.filter(function(n){return P(n.date)===i});if(!g.length)return;found=true;btn('Parcial '+i+' ('+g.length+')',function(){study(g)},row)})(i);
+ for(var i=1;i<=6;i++)(function(i){var g=l.filter(function(n){return window.__nbNum(n)===i});if(!g.length)return;found=true;btn('Parcial '+i+' ('+g.length+')',function(){study(g)},row)})(i);
  if(!found)box.appendChild(el('p','Para separar por parcial, pon las fechas de inicio y fin en "Mis periodos" (Agenda → Calendario). Cada hoja se acomoda según su fecha.'))},sr);
 btn('📖 Leer materia',function(){var l=subjectNotes();l.length?read(l,'Modo lectura'):alert('Aún no hay hojas en esta materia.')},sr);
 
