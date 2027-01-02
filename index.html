@@ -2194,6 +2194,50 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
 #appAgenda .ax-subj h4{margin:0;font-size:1rem;color:#fff}
 </style>
 <style>#previewDate{display:none}</style>
+<style>
+#appAgenda #scheduleGridContainer .h-tabs{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+#appAgenda #scheduleGridContainer .h-tabs button{flex:1 0 auto;min-width:52px;padding:11px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:#151a2e;color:#fff;font:700 .9rem system-ui,sans-serif;cursor:pointer}
+#appAgenda #scheduleGridContainer .h-tabs .hoy{border-color:#ffd60a}
+#appAgenda #scheduleGridContainer .h-tabs .on{background:#ffd60a;border-color:#ffd60a;color:#111}
+#appAgenda #scheduleGridContainer .schedule-day-card[hidden]{display:none}
+#appAgenda #scheduleGridContainer .schedule-day-card{padding:12px;background:#0f1426;color:#fff}
+#appAgenda #scheduleGridContainer .h-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#appAgenda #scheduleGridContainer .h-head b{display:block;font-size:1.35rem;color:#ffd60a}
+#appAgenda #scheduleGridContainer .h-head small{opacity:.75}
+#appAgenda #scheduleGridContainer .class-item{display:flex;gap:12px;align-items:stretch;margin:0 0 10px;padding:12px;border:0;border-left:7px solid hsl(var(--h),85%,62%);border-radius:16px;background:linear-gradient(120deg,hsl(var(--h),55%,24%),hsl(var(--h),45%,15%));animation:hIn .35s ease both}
+#appAgenda #scheduleGridContainer .h-time{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:54px;font-family:system-ui,sans-serif}
+#appAgenda #scheduleGridContainer .h-time b{font-size:1.15rem}
+#appAgenda #scheduleGridContainer .h-time span{font-size:.8rem;opacity:.7}
+#appAgenda #scheduleGridContainer .h-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:left}
+#appAgenda #scheduleGridContainer .class-name{font-size:1.05rem;line-height:1.25}
+#appAgenda #scheduleGridContainer .h-sub{font-size:.85rem;opacity:.85}
+#appAgenda #scheduleGridContainer .h-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#appAgenda #scheduleGridContainer .h-room{background:rgba(255,255,255,.16);padding:3px 10px;border-radius:20px;font-size:.82rem}
+#appAgenda #scheduleGridContainer .h-btn{width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;cursor:pointer}
+#appAgenda #scheduleGridContainer .class-item em{font-style:normal;font-weight:800;font-size:.8rem;color:#ffd60a}
+#appAgenda #scheduleGridContainer .class-item.now{box-shadow:0 0 0 3px #ffd60a,0 0 18px rgba(255,214,10,.55)}
+#appAgenda #scheduleGridContainer .class-item.past{opacity:.5}
+#appAgenda #scheduleGridContainer .h-bar{height:7px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden}
+#appAgenda #scheduleGridContainer .h-bar i{display:block;height:100%;background:#ffd60a}
+@keyframes hIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+<style>
+/* Menús en celular: siempre caben, en cualquier apariencia */
+@media screen and (max-width:600px){
+ html,body{overflow-x:clip;max-width:100%}
+ #appAgenda{max-width:100vw;overflow-x:clip}
+ html body #appAgenda .nav-tabs{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;padding:5px!important;width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ html body #appAgenda .nav-tabs .tab-btn{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;padding:8px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;font-size:.82rem!important;letter-spacing:0!important;white-space:nowrap!important;transform:none!important}
+ html body #appSwitcher{padding-left:8px!important;padding-right:8px!important}
+ html:not(.sw-folded) body #appSwitcher .sw-in{width:100%!important;max-width:420px!important;box-sizing:border-box!important;gap:3px!important}
+ html:not(.sw-folded) body #appSwitcher .sw-btn[data-app]{flex:1 1 0!important;min-width:0!important;padding:8px 4px!important;font-size:.88rem!important;letter-spacing:0!important;gap:6px!important}
+ html:not(.sw-folded) body #appSwitcher .sw-fold,html:not(.sw-folded) body #appSwitcher .sw-theme{flex:0 0 40px!important;min-width:40px!important;padding:8px 0!important;margin:0!important}
+ /* barra plegada: botoncito en la esquina, sin tapar el centro */
+ html.sw-folded body #appSwitcher{justify-content:flex-end!important}
+ html.sw-folded body #appSwitcher .sw-in{width:auto!important;gap:0!important;padding:0!important;border-radius:50%!important;border-width:2px!important;box-shadow:0 2px 8px rgba(0,0,0,.4)!important}
+ html.sw-folded body #appSwitcher .sw-fold{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border:0!important;border-radius:50%!important}
+}
+</style>
 </head>
 <body>
 <div id="gtuLock"><div class="gtuBox">
@@ -3493,40 +3537,90 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     }
     subjectsSummaryListContainer.innerHTML = summaryHtml;
 
+    var nd = function(x){ return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
+    var ahora = new Date(), min = ahora.getHours()*60 + ahora.getMinutes();
+    var hoy = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'][ahora.getDay()];
+    var diaHoy = days.filter(function(d){ return nd(d) === hoy; })[0];
+    var sel = window.__hDia;
+    if(!sel || (sel !== '*' && days.indexOf(sel) < 0)) sel = diaHoy || days[0] || '*';
+    html = '<div class="h-tabs">';
+    days.concat('*').forEach(function(d){
+      html += '<button type="button" data-d="' + d + '" class="' + (d === sel ? 'on' : '') + (d === diaHoy ? ' hoy' : '') + '">' + (d === '*' ? 'Semana' : d.slice(0,3)) + '</button>';
+    });
+    html += '</div>';
     days.forEach(function(day){
-      var classes = schedule[day] || [];
-      classes = sortClassesByTime(classes);
-      var countText = classes.length === 1 ? '1 evento' : classes.length + ' eventos';
-      
-      html += '<div class="schedule-day-card">';
-      html += '<button class="day-delete-btn" title="Eliminar día" onclick="deleteScheduleDay(\'' + day + '\')"><i class="fas fa-trash"></i></button>';
-      html += '<div class="schedule-day-title">';
-      html += '<span><i class="fas fa-calendar-day"></i> ' + day + '</span>';
-      html += '<span class="classes-counter">' + countText + '</span>';
-      html += '</div>';
-      
-      if(classes.length === 0){
-        html += '<div class="empty-msg" style="padding:5px 0;">Sin registros</div>';
-      } else {
-        classes.forEach(function(c){
-          var isRecess = c.type === 'recess';
-          html += '<div class="class-item ' + (isRecess ? 'recess' : '') + '">';
-          html += '<div class="class-actions-group">';
-          html += '<button class="class-action-btn edit" title="Editar" onclick="openEditClass(\'' + day + '\', ' + c.id + ')"><i class="fas fa-pen"></i></button>';
-          html += '<button class="class-action-btn delete" title="Eliminar" onclick="deleteClass(\'' + day + '\', ' + c.id + ')"><i class="fas fa-times"></i></button>';
-          html += '</div>';
-          html += '<span class="class-name"><i class="fas ' + (isRecess ? 'fa-mug-hot' : 'fa-book') + '" style="margin-right:5px;"></i>' + c.name + '</span>';
-          if(c.professor && !isRecess) html += '<span class="class-professor"><i class="fas fa-chalkboard-user"></i> ' + c.professor + '</span>';
-          html += '<span class="class-time"><i class="fas fa-clock"></i> ' + (c.time || 'Libre') + '</span>';
-          if(c.room) html += '<span class="class-room"><i class="fas fa-map-marker-alt"></i> ' + c.room + '</span>';
-          html += '</div>';
-        });
-      }
+      var classes = sortClassesByTime(schedule[day] || []);
+      var esHoy = day === diaHoy, sigue = false;
+      var n = classes.filter(function(c){ return c.type !== 'recess'; }).length;
+      html += '<div class="schedule-day-card" data-d="' + day + '"' + (sel === '*' || sel === day ? '' : ' hidden') + '>';
+      html += '<div class="h-head"><div><b>' + day + (esHoy ? ' · Hoy' : '') + '</b><small>' + n + (n === 1 ? ' clase' : ' clases') + '</small></div>';
+      html += '<button type="button" class="h-btn" title="Eliminar día" onclick="deleteScheduleDay(\'' + day + '\')"><i class="fas fa-trash"></i></button></div>';
+      if(!classes.length) html += '<div class="empty-msg">Día libre 🎉</div>';
+      classes.forEach(function(c, i){
+        var rec = c.type === 'recess', h = String(c.time || '').match(/\d{1,2}:\d{2}/g) || [];
+        var m = h.map(function(x){ var q = x.split(':'); return q[0]*60 + +q[1]; });
+        var estado = '', pct = 0;
+        if(esHoy && m.length > 1){
+          if(min >= m[0] && min < m[1]){ estado = 'now'; pct = Math.round((min - m[0]) / (m[1] - m[0]) * 100); }
+          else if(min >= m[1]) estado = 'past';
+          else if(!sigue){ estado = 'next'; sigue = true; }
+        }
+        var hue = 0; nd(c.name).split('').forEach(function(l){ hue = (hue*31 + l.charCodeAt(0)) % 360; });
+        html += '<div class="class-item ' + (rec ? 'recess ' : '') + estado + '" style="--h:' + (rec ? 145 : hue) + ';animation-delay:' + (i*70) + 'ms">';
+        html += '<div class="h-time"><b>' + (h[0] || '--') + '</b><span>' + (h[1] || '') + '</span></div><div class="h-info">';
+        if(estado === 'now') html += '<em>🔴 Ahora · quedan ' + (m[1] - min) + ' min</em>';
+        if(estado === 'next') html += '<em>⏭ Sigue</em>';
+        html += '<span class="class-name">' + (rec ? '☕ ' : '') + c.name + '</span>';
+        if(c.professor && !rec) html += '<span class="h-sub">👤 ' + c.professor + '</span>';
+        html += '<div class="h-foot">' + (c.room ? '<span class="h-room">📍 ' + c.room + '</span>' : '<span></span>');
+        html += '<span><button type="button" class="h-btn" title="Editar" onclick="openEditClass(\'' + day + '\', ' + c.id + ')"><i class="fas fa-pen"></i></button> ';
+        html += '<button type="button" class="h-btn" title="Eliminar" onclick="deleteClass(\'' + day + '\', ' + c.id + ')"><i class="fas fa-times"></i></button></span></div>';
+        if(estado === 'now') html += '<div class="h-bar"><i style="width:' + pct + '%"></i></div>';
+        html += '</div></div>';
+      });
       html += '</div>';
     });
 
     scheduleGridContainer.innerHTML = html;
+    scheduleGridContainer.querySelectorAll('.h-tabs button').forEach(function(bt){
+      bt.onclick = function(){ window.__hDia = bt.getAttribute('data-d'); renderSchedule(); };
+    });
+    if(!window.__hReloj) window.__hReloj = setInterval(function(){ if(!document.hidden) renderSchedule(); }, 60000);
   }
+
+  /* Aviso 10 minutos antes de cada clase */
+  function avisarClase(){
+    var lock = document.getElementById('gtuLock');
+    if(document.hidden || (lock && lock.style.display !== 'none') || document.getElementById('avisoClase')) return;
+    var nd = function(x){ return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
+    var now = new Date(), min = now.getHours()*60 + now.getMinutes(), sch = getSchedule();
+    var hoy = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'][now.getDay()];
+    Object.keys(sch).filter(function(d){ return nd(d) === hoy; }).forEach(function(d){
+      (sch[d] || []).forEach(function(c){
+        var t = String(c.time || '').match(/(\d{1,2}):(\d{2})/);
+        if(!t || c.type === 'recess' || document.getElementById('avisoClase')) return;
+        var falta = t[1]*60 + +t[2] - min, key = now.toDateString() + '|' + c.id + '|' + t[0];
+        if(falta <= 0 || falta > 10) return;
+        var vistos = []; try{ vistos = JSON.parse(localStorage.getItem('nb_avisos')) || []; }catch(e){}
+        if(vistos.indexOf(key) >= 0) return;
+        vistos.push(key); try{ localStorage.setItem('nb_avisos', JSON.stringify(vistos.slice(-40))); }catch(e){}
+        var o = document.createElement('div'), card = document.createElement('div');
+        o.id = 'avisoClase'; o.setAttribute('role', 'alertdialog');
+        o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
+        card.style.cssText = 'background:#fff;color:#14182b;border-radius:22px;border-top:10px solid #ffb703;padding:24px;max-width:340px;width:100%;text-align:center;font-family:system-ui,sans-serif';
+        [['div','⏰','font-size:3rem'],['h2','¡Tu clase está por empezar!','margin:8px 0'],['p','Prepárate, faltan ' + falta + ' min.','margin:6px 0'],
+         ['p',c.name,'font-weight:800;font-size:1.15rem;margin:10px 0 4px'],['p',t[0] + (c.room ? ' · Salón ' + c.room : ''),'margin:4px 0 16px']].forEach(function(x){
+          var e = document.createElement(x[0]); e.textContent = x[1]; e.style.cssText = x[2]; card.appendChild(e); });
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Estoy listo';
+        b.style.cssText = 'border:0;border-radius:30px;padding:13px 30px;background:#14182b;color:#fff;font-weight:700;font-size:1rem';
+        b.onclick = function(){ o.remove(); };
+        card.appendChild(b); o.appendChild(card); document.body.appendChild(o);
+        if(navigator.vibrate) try{ navigator.vibrate([250,120,250]); }catch(e){}
+      });
+    });
+  }
+  setInterval(avisarClase, 20000); setTimeout(avisarClase, 4000);
+  document.addEventListener('visibilitychange', avisarClase);
 
   window.deleteClass = function(day, id){
     var schedule = getSchedule();
