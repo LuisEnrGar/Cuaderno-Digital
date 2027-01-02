@@ -2089,14 +2089,16 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
 #gtuLock button:active{transform:translate(6px,6px);box-shadow:none}
 #gtuLock .gtuErr{color:#b91c1c;font-size:1.15rem;min-height:1.2em;margin-top:12px}
 #gtuLock .gCapa{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(rgba(255,255,255,.14) 25%,transparent 28%) 0 0/10px 10px #0a0a0a;color:#fff;font-size:1.8rem}
-#gtuLock.verificando .gVer,#gtuLock.aprobado .gOk{display:flex}
+#gtuLock.verificando .gVer,#gtuLock.aprobado .gOk,#gtuLock.cerrando .gBye,#gtuLock.cerrado .gFin{display:flex}
+#gtuLock.llega{animation:gLlega .45s cubic-bezier(.1,.6,.3,1) both}
+@keyframes gLlega{from{transform:translateX(-110%) skewX(20deg)}to{transform:none}}
 #gtuLock .gMira{position:relative;width:150px;height:150px;border:6px dashed #dc2626;border-radius:50%;animation:gGira 2s linear infinite}
 #gtuLock .gMira::before,#gtuLock .gMira::after{content:"";position:absolute;left:50%;top:-22px;bottom:-22px;width:4px;margin-left:-2px;background:#facc15}
 #gtuLock .gMira::after{transform:rotate(90deg)}
 #gtuLock .gBarra{width:75%;height:20px;border:3px solid #fff;overflow:hidden}
 #gtuLock .gBarra i{display:block;height:100%;background:repeating-linear-gradient(45deg,#facc15 0 10px,#dc2626 10px 20px);animation:gCarga 1.1s steps(9) infinite}
 #gtuLock .gBum{width:250px;height:190px;display:flex;align-items:center;justify-content:center;background:#facc15;color:#dc2626;font-size:2.9rem;text-shadow:4px 4px 0 #0a0a0a;clip-path:polygon(50% 0,60% 22%,82% 6%,78% 31%,100% 32%,83% 50%,100% 70%,76% 69%,82% 96%,60% 78%,50% 100%,40% 78%,18% 96%,24% 69%,0 70%,17% 50%,0 32%,22% 31%,18% 6%,40% 22%);animation:gGolpe .5s cubic-bezier(.2,2,.4,1) both}
-#gtuLock .gOk strong{font-weight:400;font-size:2.3rem;color:#fff;text-shadow:3px 3px 0 #dc2626;animation:gGolpe .4s .45s both}
+#gtuLock .gOk strong,#gtuLock .gFin strong{font-weight:400;font-size:2.3rem;color:#fff;text-shadow:3px 3px 0 #dc2626;animation:gGolpe .4s .45s both}
 #gtuLock .gSello{position:absolute;left:50%;top:0;display:none;white-space:nowrap;padding:4px 18px;border:7px solid #dc2626;background:#fff;color:#dc2626;font-size:2.8rem;transform:translate(-50%,-50%) rotate(-14deg)}
 #gtuLock.error .gSello{display:block;animation:gSellar .35s ease-in both}
 #gtuLock.error .gtuBox{animation:gNo .5s .25s}
@@ -2111,6 +2113,7 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
 @keyframes gNo{20%,60%{transform:translateX(-16px) rotate(-2deg)}40%,80%{transform:translateX(16px) rotate(2deg)}}
 @keyframes gSale{to{transform:translateX(-110%) skewX(20deg)}}
 @media (prefers-reduced-motion:reduce){#gtuLock *,#gtuLock *::before,#gtuLock *::after{animation-duration:.01s!important;animation-iteration-count:1!important}#gtuLock .gFx span{display:none}}
+#gtuOut{position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:4px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#ddd;font-size:.75rem;cursor:pointer;display:none}
 </style>
 <style>/* La barra del reloj ya no queda tapada por el titulo */
 #appAgenda .top-bar-actions + .fixed-header{margin-top:0!important}
@@ -2312,6 +2315,8 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
 <div class="gSello" aria-hidden="true">¡DENEGADO!</div>
 <div class="gCapa gVer" role="status"><div class="gMira"></div>ESCANEANDO…<div class="gBarra"><i></i></div></div>
 <div class="gCapa gOk" role="status"><div class="gBum">¡BOOM!</div><strong>ACCESO CONCEDIDO</strong></div>
+<div class="gCapa gBye" role="status"><div class="gMira"></div>CERRANDO SESIÓN…<div class="gBarra"><i></i></div></div>
+<div class="gCapa gFin" role="status"><div class="gBum">¡PUM!</div><strong>SESIÓN CERRADA</strong></div>
 </div></div></div>
 <button id="gtuOut">Cerrar sesion</button>
 <script>
@@ -2345,7 +2350,7 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     setTimeout(function(){ show(false); limpiar(); },2400);
   }
   function limpiar(){
-    lock.classList.remove('verificando','aprobado','sale','error'); ocupado=false; manual=false;
+    lock.classList.remove('verificando','aprobado','sale','error','llega','cerrando','cerrado'); ocupado=false; manual=false;
     document.getElementById('gtuPass').value=''; err.textContent='';
     lock.querySelectorAll('.gConf').forEach(function(d){ d.remove(); });
   }
@@ -2369,7 +2374,23 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
   document.getElementById('gtuGo').addEventListener('click',go);
   document.getElementById('gtuPass').addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
   document.getElementById('gtuShow').addEventListener('change',function(){ document.getElementById('gtuPass').type=this.checked?'text':'password'; });
-  out.addEventListener('click',function(){ if(auth) auth.signOut(); });
+  /* animación al cerrar sesión */
+  function despedir(){
+    lock.classList.remove('cerrando'); lock.classList.add('cerrado'); confeti();
+    setTimeout(function(){
+      limpiar();
+      var caja=lock.querySelector('.gtuBox');
+      caja.style.animation='none'; void caja.offsetWidth; caja.style.animation='';
+    },1900);
+  }
+  out.addEventListener('click',function(){
+    if(!auth || ocupado) return;
+    ocupado=true; inicio=Date.now();
+    show(true); lock.classList.add('llega','cerrando');
+    auth.signOut()
+      .then(function(){ trasVerificar(despedir); })
+      .catch(function(){ limpiar(); show(false); alert('No se pudo cerrar la sesión. Inténtalo de nuevo.'); });
+  });
 })();
 </script>
 
