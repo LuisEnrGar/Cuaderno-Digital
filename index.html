@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="192x192" href="icono.png">
 <link rel="apple-touch-icon" href="icono.png">
 <meta property="og:type" content="website">
@@ -2072,15 +2073,44 @@ html.sw-auto-hidden #appSwitcher{transform:translateY(-135%)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-#gtuLock{position:fixed;inset:0;z-index:2147483647;background:#1b1b1d;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,Segoe UI,Arial,sans-serif}
-#gtuLock .gtuBox{width:100%;max-width:360px;background:#2a2a2d;border:1px solid #4a4a50;border-radius:18px;padding:26px;color:#ececec;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-#gtuLock h2{margin:0 0 16px;font-size:1.25rem;text-align:center}
-#gtuLock input{width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px 14px;border-radius:12px;border:1px solid #55555c;background:#1f1f22;color:#f2f2f2;font-size:1rem;outline:none}
-#gtuLock input:focus{border-color:#a8a8b0}
-#gtuLock button{width:100%;padding:12px;border:0;border-radius:12px;background:#d9d9de;color:#1b1b1d;font-size:1rem;font-weight:700;cursor:pointer}
-#gtuLock .gtuErr{color:#d9a0a0;font-size:.9rem;text-align:center;min-height:1.2em;margin-top:10px}
-#gtuLock label{display:block;text-align:center;font-size:.85rem;color:#a8a8b0;margin-bottom:12px;cursor:pointer}
-#gtuOut{position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:4px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#ddd;font-size:.75rem;cursor:pointer;display:none}
+#gtuLock{position:fixed;inset:0;z-index:2147483647;display:flex;overflow:hidden auto;padding:20px;font-family:'Bangers',Impact,'Arial Black',sans-serif;letter-spacing:1px;color:#fff;background:radial-gradient(circle at 50% 45%,#b91c1c,#450a0a 55%,#09090b)}
+#gtuLock .gFx{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#gtuLock .gFx::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.55) 28%,transparent 31%) 0 0/9px 9px}
+#gtuLock .gRayos{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(#000 0 1.5deg,transparent 1.5deg 7deg,rgba(0,0,0,.7) 7deg 8deg,transparent 8deg 15deg);-webkit-mask:radial-gradient(circle,transparent 16%,#000 38%);mask:radial-gradient(circle,transparent 16%,#000 38%);animation:gGira 60s linear infinite}
+#gtuLock .gFx span{position:absolute;bottom:-20px;z-index:1;width:5px;height:14px;background:#fbbf24;box-shadow:0 0 10px 2px #f97316;animation:gSube linear infinite}
+#gtuLock .gtuBox{position:relative;margin:auto;width:100%;max-width:370px;animation:gEntra .6s cubic-bezier(.2,1.6,.4,1) both}
+#gtuLock .gIn{position:relative;background:#e7e5e4;color:#0a0a0a;border:6px solid #0a0a0a;box-shadow:12px 12px 0 #0a0a0a,0 0 0 3px #facc15 inset;padding:18px 22px 20px;text-align:center;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
+#gtuLock h2{display:inline-block;margin:0;padding:2px 16px;font:400 2.3rem/1.15 'Bangers',Impact,sans-serif;color:#facc15;background:#0a0a0a;transform:rotate(-2deg) skewX(-6deg);text-shadow:3px 3px 0 #dc2626}
+#gtuLock p{margin:10px 0 12px;font-size:1.1rem}
+#gtuLock input[type=email],#gtuLock input.gClave{width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px 14px;border:4px solid #0a0a0a;border-radius:0;background:#fff;color:#0a0a0a;font:600 1rem system-ui,sans-serif;outline:none;box-shadow:4px 4px 0 #0a0a0a}
+#gtuLock input.gClave:focus,#gtuLock input[type=email]:focus{background:#fef9c3;box-shadow:6px 6px 0 #dc2626}
+#gtuLock label{display:block;font-size:1rem;margin-bottom:12px;cursor:pointer}
+#gtuLock button{width:100%;padding:12px;border:4px solid #0a0a0a;border-radius:0;background:#dc2626;color:#fff;font-family:inherit;font-size:1.7rem;letter-spacing:3px;text-shadow:3px 3px 0 #0a0a0a;cursor:pointer;box-shadow:6px 6px 0 #0a0a0a}
+#gtuLock button:active{transform:translate(6px,6px);box-shadow:none}
+#gtuLock .gtuErr{color:#b91c1c;font-size:1.15rem;min-height:1.2em;margin-top:12px}
+#gtuLock .gCapa{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(rgba(255,255,255,.14) 25%,transparent 28%) 0 0/10px 10px #0a0a0a;color:#fff;font-size:1.8rem}
+#gtuLock.verificando .gVer,#gtuLock.aprobado .gOk{display:flex}
+#gtuLock .gMira{position:relative;width:150px;height:150px;border:6px dashed #dc2626;border-radius:50%;animation:gGira 2s linear infinite}
+#gtuLock .gMira::before,#gtuLock .gMira::after{content:"";position:absolute;left:50%;top:-22px;bottom:-22px;width:4px;margin-left:-2px;background:#facc15}
+#gtuLock .gMira::after{transform:rotate(90deg)}
+#gtuLock .gBarra{width:75%;height:20px;border:3px solid #fff;overflow:hidden}
+#gtuLock .gBarra i{display:block;height:100%;background:repeating-linear-gradient(45deg,#facc15 0 10px,#dc2626 10px 20px);animation:gCarga 1.1s steps(9) infinite}
+#gtuLock .gBum{width:250px;height:190px;display:flex;align-items:center;justify-content:center;background:#facc15;color:#dc2626;font-size:2.9rem;text-shadow:4px 4px 0 #0a0a0a;clip-path:polygon(50% 0,60% 22%,82% 6%,78% 31%,100% 32%,83% 50%,100% 70%,76% 69%,82% 96%,60% 78%,50% 100%,40% 78%,18% 96%,24% 69%,0 70%,17% 50%,0 32%,22% 31%,18% 6%,40% 22%);animation:gGolpe .5s cubic-bezier(.2,2,.4,1) both}
+#gtuLock .gOk strong{font-weight:400;font-size:2.3rem;color:#fff;text-shadow:3px 3px 0 #dc2626;animation:gGolpe .4s .45s both}
+#gtuLock .gSello{position:absolute;left:50%;top:0;display:none;white-space:nowrap;padding:4px 18px;border:7px solid #dc2626;background:#fff;color:#dc2626;font-size:2.8rem;transform:translate(-50%,-50%) rotate(-14deg)}
+#gtuLock.error .gSello{display:block;animation:gSellar .35s ease-in both}
+#gtuLock.error .gtuBox{animation:gNo .5s .25s}
+#gtuLock.sale{animation:gSale .5s cubic-bezier(.7,0,.9,.4) forwards}
+#gtuLock .gConf{position:fixed;width:9px;height:26px;border:2px solid #0a0a0a;pointer-events:none}
+@keyframes gGira{to{transform:rotate(360deg)}}
+@keyframes gSube{to{transform:translate(60px,-110vh) rotate(40deg);opacity:0}}
+@keyframes gEntra{from{opacity:0;transform:scale(2) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes gCarga{from{width:0}to{width:100%}}
+@keyframes gGolpe{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+@keyframes gSellar{from{opacity:0;transform:translate(-50%,-50%) scale(3) rotate(-14deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-14deg)}}
+@keyframes gNo{20%,60%{transform:translateX(-16px) rotate(-2deg)}40%,80%{transform:translateX(16px) rotate(2deg)}}
+@keyframes gSale{to{transform:translateX(-110%) skewX(20deg)}}
+@media (prefers-reduced-motion:reduce){#gtuLock *,#gtuLock *::before,#gtuLock *::after{animation-duration:.01s!important;animation-iteration-count:1!important}#gtuLock .gFx span{display:none}}
 </style>
 <style>/* La barra del reloj ya no queda tapada por el titulo */
 #appAgenda .top-bar-actions + .fixed-header{margin-top:0!important}
@@ -2269,14 +2299,20 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
 </style>
 </head>
 <body>
-<div id="gtuLock"><div class="gtuBox">
-<h2>Acceso privado</h2>
+<div id="gtuLock"><div class="gFx" aria-hidden="true"><div class="gRayos"></div></div>
+<div class="gtuBox"><div class="gIn">
+
+<h2>ZONA RESTRINGIDA</h2>
+<p>¡Identifícate, guerrero!</p>
 <input type="email" id="gtuMail" placeholder="Correo" autocomplete="username">
-<input type="password" id="gtuPass" placeholder="Contrasena" autocomplete="current-password">
-<label><input type="checkbox" id="gtuShow" style="width:auto;margin:0 6px 0 0"> Mostrar contrasena</label>
-<button id="gtuGo">Entrar</button>
-<div class="gtuErr" id="gtuErr"></div>
-</div></div>
+<input type="password" id="gtuPass" class="gClave" placeholder="Contraseña" autocomplete="current-password">
+<label><input type="checkbox" id="gtuShow" style="width:auto;margin:0 6px 0 0"> Mostrar contraseña</label>
+<button id="gtuGo">⚡ ENTRAR ⚡</button>
+<div class="gtuErr" id="gtuErr" role="alert"></div>
+<div class="gSello" aria-hidden="true">¡DENEGADO!</div>
+<div class="gCapa gVer" role="status"><div class="gMira"></div>ESCANEANDO…<div class="gBarra"><i></i></div></div>
+<div class="gCapa gOk" role="status"><div class="gBum">¡BOOM!</div><strong>ACCESO CONCEDIDO</strong></div>
+</div></div></div>
 <button id="gtuOut">Cerrar sesion</button>
 <script>
 (function(){
@@ -2288,12 +2324,47 @@ html #appAgenda .ax-attview .calendar-day[class*=" ax-"] *{color:#fff!important}
     auth=firebase.auth();
   }catch(e){ err.textContent='No se pudo conectar con Firebase.'; }
   function show(on){ lock.style.display=on?'flex':'none'; out.style.display=on?'none':'block'; document.documentElement.style.overflow=on?'hidden':''; }
-  if(auth){ auth.onAuthStateChanged(function(u){ show(!u); }); }
-  var msgs={'auth/invalid-credential':'Correo o contrasena incorrectos.','auth/wrong-password':'Correo o contrasena incorrectos.','auth/user-not-found':'Correo o contrasena incorrectos.','auth/invalid-email':'Escribe un correo valido.','auth/unauthorized-domain':'Este dominio no esta autorizado en Firebase.','auth/network-request-failed':'Sin conexion.','auth/operation-not-supported-in-this-environment':'Abre la pagina desde su enlace publicado (no como archivo).'};
+  var manual=false, ocupado=false, inicio=0;
+  var fx=lock.querySelector('.gFx');
+  for(var n=0;n<16;n++){
+    var x=document.createElement('span');
+    x.style.cssText='left:'+((n*61)%100)+'%;animation-duration:'+(3+(n*7)%5)+'s;animation-delay:-'+((n*13)%8)+'s';
+    fx.appendChild(x);
+  }
+  function confeti(){
+    var c=['#facc15','#dc2626','#f97316','#ffffff','#a8a29e'];
+    for(var i=0;i<60;i++){
+      var d=document.createElement('i'); d.className='gConf'; d.style.cssText='left:50%;top:45%;background:'+c[i%5]; lock.appendChild(d);
+      var a=Math.random()*6.283, r=90+Math.random()*Math.max(innerWidth,innerHeight)*.45;
+      d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+(Math.sin(a)*r-80)+'px) rotate(600deg)',opacity:1,offset:.6},{transform:'translate('+Math.cos(a)*r*1.1+'px,'+(Math.sin(a)*r+160)+'px) rotate(900deg)',opacity:0}],{duration:1500+Math.random()*500,delay:250,easing:'cubic-bezier(.2,.8,.4,1)',fill:'both'});
+    }
+  }
+  function aprobar(){
+    lock.classList.remove('verificando'); lock.classList.add('aprobado'); confeti();
+    setTimeout(function(){ lock.classList.add('sale'); },1900);
+    setTimeout(function(){ show(false); limpiar(); },2400);
+  }
+  function limpiar(){
+    lock.classList.remove('verificando','aprobado','sale','error'); ocupado=false; manual=false;
+    document.getElementById('gtuPass').value=''; err.textContent='';
+    lock.querySelectorAll('.gConf').forEach(function(d){ d.remove(); });
+  }
+  /* espera mínima para que se alcance a ver la verificación */
+  function trasVerificar(fn){ setTimeout(fn, Math.max(0, 1100-(Date.now()-inicio))); }
+  if(auth){ auth.onAuthStateChanged(function(u){
+    if(u && manual) trasVerificar(aprobar);
+    else { if(!u && lock.style.display==='none') limpiar(); show(!u); }
+  }); }
+  var msgs={'auth/invalid-credential':'Correo o contraseña incorrectos.','auth/wrong-password':'Correo o contraseña incorrectos.','auth/user-not-found':'Correo o contraseña incorrectos.','auth/invalid-email':'Escribe un correo valido.','auth/unauthorized-domain':'Este dominio no esta autorizado en Firebase.','auth/network-request-failed':'Sin conexion.','auth/operation-not-supported-in-this-environment':'Abre la pagina desde su enlace publicado (no como archivo).'};
   function go(){
-    if(!auth) return; err.textContent='';
+    if(!auth || ocupado) return; err.textContent='';
+    ocupado=true; manual=true; inicio=Date.now();
+    lock.classList.remove('error'); lock.classList.add('verificando');
     auth.signInWithEmailAndPassword(document.getElementById('gtuMail').value.trim(), document.getElementById('gtuPass').value)
-      .catch(function(e){ err.textContent=msgs[e.code]||'No se pudo iniciar sesion.'; });
+      .catch(function(e){ trasVerificar(function(){
+        lock.classList.remove('verificando'); void lock.offsetWidth; lock.classList.add('error');
+        ocupado=false; manual=false; err.textContent='💥 '+(msgs[e.code]||'No se pudo iniciar sesión.');
+      }); });
   }
   document.getElementById('gtuGo').addEventListener('click',go);
   document.getElementById('gtuPass').addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
